@@ -1,0 +1,124 @@
+#!/usr/bin/env python
+# coding: utf-8
+"""
+Gets data from a video (most likely H.264 stream) using mplayer and plots it
+"""
+import os
+import glob
+import time
+from subprocess import call
+import argparse
+from plot_vid_data import plot_vid_data
+from general_functions import list_files_in_dir
+
+#------------------------------------------------------------------------------
+# plot_vid_in_dir
+#------------------------------------------------------------------------------
+def plot_vid_in_dir(in_path, out_path, extensions):
+    """
+    List videos in in_path, plays them to get statistics anr return path
+    to the vstat file
+    """
+
+    #Initialize count plots to zero
+    count_processed = 0
+    #Rebase script to out_path (to save the vstat files in correct location)
+    os.chdir(out_path)
+
+    #Check that parameters are not missing
+    if (not in_path or not out_path or not extensions):
+        print "Error: at least one of the parameters is empty !"
+        return -1
+
+    #List files in folder
+    in_path_list = list_files_in_dir(in_path, extensions)
+
+    #Erase possible previous vstat files in folder
+    for fname in glob.glob(os.path.join(out_path, 'vstats*')):
+        os.remove(fname)
+
+    for files in in_path_list:
+        #Process files in folder
+        filename = os.path.split(files)[1]
+        print "Processing %s" % filename
+        vstat_file = None
+        handle_mplayer(files)
+        #Search vstat file of the video
+        for fname in glob.glob(os.path.join(out_path, 'vstats*')):
+            if vstat_file is None:
+                vstat_file = os.path.join(in_path, fname)
+            else:
+                print "ERROR: more than one vstat files are present !"
+                dup_file = os.path.join(in_path, fname)
+                time_file = time.ctime(os.path.getmtime(dup_file))
+                time_vstat = time.ctime(os.path.getmtime(vstat_file))
+                if time_file > time_vstat:
+                    print "Replacing previous by newest"
+                    vstat_file = os.path.join(in_path, fname)
+                else:
+                    print "First file found is the most up to date"
+
+        if vstat_file is None:
+            print "ERROR: Can't find vstat file"
+        else:
+            stat_file = os.path.splitext(os.path.split(files)[1])[0] + ".log"
+            print stat_file
+            os.rename(vstat_file, stat_file)
+            plot_vid_data(stat_file, out_path, 0, 1)
+
+            #One plot finished, increment plot count
+            count_processed += 1
+
+    return count_processed
+
+#------------------------------------------------------------------------------
+# handle_mplayer
+#------------------------------------------------------------------------------
+def handle_mplayer(in_file):
+    """
+    Calls mplayer to play video with vstats activated
+    to create a statistics file to be parsed for plotting
+    """
+    args = []
+    args.append("mplayer")
+    args.append("-lavdopts vstats") #Create stats file
+    args.append("-vo null") #Don't display video
+    args.append("\"%s\"" % (in_file))
+
+    #execute mplayer
+    command = ' '.join(args)
+    call(command,
+         shell=True,
+         stdout=open(os.devnull, 'wb'),
+         stderr=open(os.devnull, 'wb'))
+
+    return 1
+
+#------------------------------------------------------------------------------
+# main
+#------------------------------------------------------------------------------
+def main():
+    """
+    Main function, call for command line
+    """
+    parser = argparse.ArgumentParser(description='Process arguments')
+    parser.add_argument('-i', '--in', dest='in_string_path',
+                        type=str, required=True,
+                        default="~/", help='path to videos directory')
+    parser.add_argument('-e', '--ext', dest='extensions',
+                        type=str, required=True,
+                        default="mp4 h264 mkv m4v", nargs='+',
+                        help='extensions of files separated by spaces')
+    parser.add_argument('-o', '--out', dest='out_string_path',
+                        type=str, required=True,
+                        default="~/Plots", help='path to output plots')
+
+    args = vars(parser.parse_args())
+    output = plot_vid_in_dir(args['in_string_path'],
+                             args['out_string_path'],
+                             args['extensions'])
+    print "================================"
+    print "Processed videos with success: %d" % output
+
+if __name__ == "__main__":
+    main()
