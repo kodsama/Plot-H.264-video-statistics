@@ -23,6 +23,8 @@ def plot_vid_in_dir(in_path, out_path, extensions):
     #Initialize count plots to zero
     count_processed = 0
     #Rebase script to out_path (to save the vstat files in correct location)
+    if not os.path.exists(out_path):
+        os.makedirs(out_path)
     os.chdir(out_path)
 
     #Check that parameters are not missing
@@ -30,12 +32,18 @@ def plot_vid_in_dir(in_path, out_path, extensions):
         print "Error: at least one of the parameters is empty !"
         return -1
 
+    if not isinstance(extensions, (list, tuple)):
+        if isinstance(extensions, str):
+            extensions = (extensions,)
     #List files in folder
     in_path_list = list_files_in_dir(in_path, extensions)
-
+    if not isinstance(extensions, (list, tuple)): #received number -> error
+        return -1
     #Erase possible previous vstat files in folder
     for fname in glob.glob(os.path.join(out_path, 'vstats*')):
         os.remove(fname)
+
+    print "Found %d files to process." % len(in_path_list)
 
     for files in in_path_list:
         #Process files in folder

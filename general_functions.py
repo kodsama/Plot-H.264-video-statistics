@@ -17,10 +17,10 @@ def list_files_in_dir(root_path, filetypes):
     #Do some check on arguments
     if (root_path is None or
         filetypes is None or
-        not os.path.isdir(root_path) or
-        filetypes is not list
+        not os.path.exists(root_path) or
+        not isinstance(filetypes, (list, tuple))
         ):
-        print "ERROR: Arguments provided don't seem coherent"
+        print "ERROR: list_files_in_dir: Arguments provided don't seem coherent"
         return -1
 
     #format strings
