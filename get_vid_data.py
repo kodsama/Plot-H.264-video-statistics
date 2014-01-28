@@ -14,7 +14,7 @@ from general_functions import list_files_in_dir
 #------------------------------------------------------------------------------
 # plot_vid_in_dir
 #------------------------------------------------------------------------------
-def plot_vid_in_dir(in_path, out_path, extensions):
+def plot_vid_in_dir(in_path, out_path, extensions, framerate):
     """
     List videos in in_path, plays them to get statistics anr return path
     to the vstat file
@@ -28,7 +28,7 @@ def plot_vid_in_dir(in_path, out_path, extensions):
     os.chdir(out_path)
 
     #Check that parameters are not missing
-    if (not in_path or not out_path or not extensions):
+    if (not in_path or not out_path or not extensions or not framerate):
         print "Error: at least one of the parameters is empty !"
         return -1
 
@@ -50,7 +50,7 @@ def plot_vid_in_dir(in_path, out_path, extensions):
         filename = os.path.split(files)[1]
         print "Processing %s" % filename
         vstat_file = None
-        handle_mplayer(files)
+        handle_mplayer(files, framerate)
         #Search vstat file of the video
         for fname in glob.glob(os.path.join(out_path, 'vstats*')):
             if vstat_file is None:
@@ -81,7 +81,7 @@ def plot_vid_in_dir(in_path, out_path, extensions):
 #------------------------------------------------------------------------------
 # handle_mplayer
 #------------------------------------------------------------------------------
-def handle_mplayer(in_file):
+def handle_mplayer(in_file, fps):
     """
     Calls mplayer to play video with vstats activated
     to create a statistics file to be parsed for plotting
@@ -90,6 +90,7 @@ def handle_mplayer(in_file):
     args.append("mplayer")
     args.append("-lavdopts vstats") #Create stats file
     args.append("-vo null") #Don't display video
+    args.append("-fps %d" % fps) #Set framerate of the video
     args.append("\"%s\"" % (in_file))
 
     #execute mplayer
@@ -119,11 +120,15 @@ def main():
     parser.add_argument('-o', '--out', dest='out_string_path',
                         type=str, required=True,
                         default="~/Plots", help='path to output plots')
+    parser.add_argument('-f', '--fps', dest='framerate',
+                        type=int, required=False,
+                        default=25, help='framerate of the input video')
 
     args = vars(parser.parse_args())
     output = plot_vid_in_dir(args['in_string_path'],
                              args['out_string_path'],
-                             args['extensions'])
+                             args['extensions'],
+                             args['framerate'])
     print "================================"
     print "Processed videos with success: %d" % output
 
