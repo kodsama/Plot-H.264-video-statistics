@@ -70,7 +70,6 @@ def plot_vid_in_dir(in_path, out_path, extensions):
             print "ERROR: Can't find vstat file"
         else:
             stat_file = os.path.splitext(os.path.split(files)[1])[0] + ".log"
-            print stat_file
             os.rename(vstat_file, stat_file)
             plot_vid_data(stat_file, out_path, 0, 1)
 
