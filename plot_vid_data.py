@@ -12,6 +12,8 @@ import matplotlib.cbook as cbook
 from general_functions import list_files_in_dir
 
 opts_separator = '|'
+global fig
+global plot_text
 
 #------------------------------------------------------------------------------
 # plot_vid_data
@@ -20,6 +22,7 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     """
     Plot a single video data
     """
+    global fig
     #
     #Check parameters
     #
@@ -212,7 +215,7 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     fig.suptitle(test_str)
 
     #Plot QP values
-    plot_qp = plt.subplot2grid((4, 2), (2, 0), colspan=2, rowspan=1)
+    plot_qp = plt.subplot2grid((4, 2), (3, 1))
     plot_qp.plot(x_val, qp, 'm-')
     plot_qp.set_ylim([qp_min-1, qp_max+1])
     plot_qp.set_title('QP values')
@@ -254,7 +257,7 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     plot_size.set_ylabel('Size')
 
     #Plot Mplayer average bitrate
-    plot_ave_br = plt.subplot2grid((4, 2), (3, 1))
+    plot_ave_br = plt.subplot2grid((4, 2), (2, 0), colspan=2, rowspan=1)
     if ave_bitrate_max > targ:
         plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
         plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
@@ -293,6 +296,11 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     fig.subplots_adjust(top=0.94)
 
     #
+    # Events (if display)
+    #
+    if display:
+        fig.canvas.mpl_connect('button_press_event', pick_value)
+    #
     #Save to png (after resize)
     #
     if out_path[-1:] is not "/":
@@ -309,6 +317,21 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
         plt.show()
     print (">>>>> Finished %s" % in_file)
     return 0
+
+#------------------------------------------------------------------------------
+# pick_value
+# doc: http://matplotlib.org/users/event_handling.html
+#------------------------------------------------------------------------------
+def pick_value(event):
+    global fig
+    global plot_text
+
+    msg = "Clicked on: frame=%5d, value=%5d" %(event.xdata, event.ydata)
+    plot_text = fig.text(0.5, 0.007, msg, fontsize=12,
+                         horizontalalignment='center',
+                         bbox={'facecolor':'red', 'alpha':1, 'pad':10})
+    plt.show()
+    print msg
 
 #------------------------------------------------------------------------------
 # plot_multiple_vid_data
