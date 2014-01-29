@@ -16,7 +16,7 @@ opts_separator = '|'
 #------------------------------------------------------------------------------
 # plot_vid_data
 #------------------------------------------------------------------------------
-def plot_vid_data(in_file, out_path, display, save):
+def plot_vid_data(in_file, out_path, framerate, display, save):
     """
     Plot a single video data
     """
@@ -29,6 +29,9 @@ def plot_vid_data(in_file, out_path, display, save):
     if out_path is None:
         print "out_path must be provided ! Stopping..."
         return -1
+    if framerate is None:
+        print "framerate must be provided ! Stopping..."
+        return -1
     if display is None:
         print "display must be provided ! Stopping..."
         return -1
@@ -37,6 +40,9 @@ def plot_vid_data(in_file, out_path, display, save):
         return -1
     if not os.path.isfile(in_file):
         print "Missing file ! Stopping..."
+        return -1
+    if framerate < 1 or framerate > 120:
+        print "frameratye seems not coherent ! Stopping..."
         return -1
     if not os.path.exists(out_path):
         os.makedirs(out_path)
@@ -53,7 +59,7 @@ def plot_vid_data(in_file, out_path, display, save):
     #
     #Separate frames data
     #
-    
+
     #List parts of the vstat file
     frame_number = 1
     qp_value = 3
@@ -76,7 +82,6 @@ def plot_vid_data(in_file, out_path, display, save):
     #Set calculation parameters
     maxi = 50000.0
     gop = 30
-    framerate = 30
 
     #Set graph margins
     qp_min = 51
@@ -218,11 +223,13 @@ def plot_vid_data(in_file, out_path, display, save):
         horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
         transform=plot_qp.transAxes)
 
-    #Plot skipped frames
+    #Plot mplayer provided bitrate
     plot_mplay_br = plt.subplot2grid((4, 2), (1, 0), colspan=2, rowspan=1)
-    #plot_mplay_br.set_ylim([mplay_bitrate_min, mplay_bitrate_max])
-    plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
-    plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
+    if mplay_bitrate_max > targ:
+        plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
+        plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
+    else:
+        plot_mplay_br.set_ylim([mplay_bitrate_min, mplay_bitrate_max])
     plot_mplay_br.plot(x_val, mplay_br, 'r-')
     #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br>=maxi,
                                #facecolor='red', interpolate=True, alpha=0.25)
@@ -248,7 +255,11 @@ def plot_vid_data(in_file, out_path, display, save):
 
     #Plot Mplayer average bitrate
     plot_ave_br = plt.subplot2grid((4, 2), (3, 1))
-    #plot_ave_br.set_ylim([ave_bitrate_min, ave_bitrate_max])
+    if ave_bitrate_max > targ:
+        plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
+        plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
+    #else:
+        #plot_ave_br.set_ylim([ave_bitrate_min, ave_bitrate_max])
     plot_ave_br.plot(x_val, ave_br, 'y-')
     plot_ave_br.fill_between(x_val, ave_br, facecolor='y', alpha=0.5)
     plot_ave_br.set_title('Mplayer average bitrate')
@@ -257,9 +268,11 @@ def plot_vid_data(in_file, out_path, display, save):
 
     #Plot Bitrate frames
     plot_br = plt.subplot2grid((4, 2), (0, 0), colspan=2, rowspan=1)
-    #plot_br.set_ylim([br_min, br_max])
-    plot_br.plot(x_val, maxrate, 'k-', alpha=0.6)
-    plot_br.plot(x_val, targrate, 'm--', alpha=0.5)
+    if br_max > targ:
+        plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
+        plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
+    else:
+        plot_br.set_ylim([br_min, br_max])
     plot_br.plot(x_val, instant_bitrate, 'r-')
     #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate>=maxi,
                          #facecolor='red', interpolate=True, alpha=0.25)
@@ -309,6 +322,7 @@ def plot_multiple_vid_data(*options):
         opt.has_key('out_path') and
         opt.has_key('in_path') and
         opt.has_key('display') and
+        opt.has_key('framerate') and
         opt.has_key('save')
     ):
         print "All arguments are present"
@@ -323,6 +337,7 @@ def plot_multiple_vid_data(*options):
         fullpath = os.path.join(opt['in_path'], f)
         if (plot_vid_data(fullpath,
                           opt['out_path'],
+                          opt['framerate'],
                           opt['display'],
                           opt['save']) < 0
             ):
@@ -345,6 +360,9 @@ if __name__ == '__main__':
     parser.add_argument('-o', '--output-path', type=str, required=True,
         dest='out_path', default=os.path.dirname(os.path.realpath(__file__)),
         metavar='', help='output files path (default: % (default)s)')
+    parser.add_argument('-f', '--fps', dest='framerate',
+                        type=int, required=False,
+                        default=25, help='framerate of the input video')
     parser.add_argument('-d', '--display', action='store_true', required=False,
         dest='display', default=False,
         help='display graphs or not (default: % (default)s)')
@@ -360,6 +378,7 @@ if __name__ == '__main__':
     if os.path.isfile(args['in_path']):
         plot_vid_data(args['in_path'],
                      args['out_path'],
+                     args['framerate'],
                      args['display'],
                      args['save'])
     else:
