@@ -4,9 +4,11 @@
 Gets data from a video (most likely H.264 stream) using mplayer and plots it
 """
 import os
+import io
+import sys
 import glob
 import time
-from subprocess import call
+from subprocess import Popen
 import argparse
 from plot_vid_data import plot_vid_data
 from general_functions import list_files_in_dir
@@ -35,7 +37,8 @@ def plot_vid(in_path, out_path, extensions, framerate):
             extensions = (extensions,)
 
     #Initialize count plots to zero
-    count_processed = 0
+    count_suceeded = 0
+    count_failed = 0
     #Rebase script to out_path (to save the vstat files in correct location)
     if not os.path.exists(out_path):
         os.makedirs(out_path)
@@ -69,7 +72,11 @@ def plot_vid(in_path, out_path, extensions, framerate):
         filename = os.path.split(files)[1]
         print "Processing %s" % filename
         vstat_file = None
-        handle_mplayer(files, framerate)
+        if handle_mplayer(out_path, files, framerate) < 0: #Return < 0 indicates a crash
+            print "Displayed data will be incomplete"
+            count_failed += 1
+        else:
+            count_suceeded += 1
         #Search vstat file of the video
         for fname in glob.glob(os.path.join(out_path, 'vstats*')):
             if vstat_file is None:
@@ -91,15 +98,13 @@ def plot_vid(in_path, out_path, extensions, framerate):
             stat_file = os.path.splitext(os.path.split(files)[1])[0] + ".log"
             os.rename(vstat_file, stat_file)
             plot_vid_data(stat_file, out_path, framerate, 0, 1)
-            #One plot finished, increment plot count
-            count_processed += 1
 
-    return count_processed
+    return (count_suceeded, count_failed)
 
 #------------------------------------------------------------------------------
 # handle_mplayer
 #------------------------------------------------------------------------------
-def handle_mplayer(in_file, fps):
+def handle_mplayer(out_path, in_file, fps):
     """
     Calls mplayer to play video with vstats activated
     to create a statistics file to be parsed for plotting
@@ -113,12 +118,28 @@ def handle_mplayer(in_file, fps):
 
     #execute mplayer
     command = ' '.join(args)
-    call(command,
-         shell=True,
-         stdout=open(os.devnull, 'wb'),
-         stderr=open(os.devnull, 'wb'))
+    fname = os.path.join (out_path,
+                          (os.path.splitext(os.path.basename(in_file))[0] + 
+                          "_mplayer_error.log"))
 
-    return 1
+    with io.open(fname, 'wb') as writer, io.open(fname, 'rb', 1) as reader:
+        process = Popen(command,
+                        shell=True,
+                        stdout=open(os.devnull, 'wb'),
+                        stderr=writer)
+        while process.poll() is None:
+            #Mplayer crashed...
+            err = reader.read()
+            if len(err) > 0:
+                if "MPlayer interrupted" in err:
+                    print "It seems mplayer crashed..."
+                    process.kill()
+                    return -1
+            time.sleep(0.5)
+
+    #Mplayer didn't crash, remove logfile
+    os.remove(fname)
+    return 0
 
 #------------------------------------------------------------------------------
 # main
@@ -146,7 +167,7 @@ def main():
 
     #Start test scenario
     if os.path.exists(args['in_string_path']):
-        output = plot_vid(args['in_string_path'],
+        success, fail = plot_vid(args['in_string_path'],
                           args['out_string_path'],
                           args['extensions'],
                           args['framerate'])
@@ -154,7 +175,8 @@ def main():
         print "The input directory/file doesn't exist !"
 
     print "================================"
-    print "Processed videos with success: %d" % output
+    print ("Processed videos: %d (succeeded: %d, failed:%d)"
+            % (success + fail, success, fail))
 
 if __name__ == "__main__":
     main()
