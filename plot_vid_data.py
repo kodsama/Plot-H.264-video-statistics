@@ -44,8 +44,8 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     if not os.path.isfile(in_file):
         print "Missing file ! Stopping..."
         return -1
-    if framerate < 1 or framerate > 120:
-        print "frameratye seems not coherent ! Stopping..."
+    if not isinstance(framerate, int) or framerate < 1 or framerate > 120:
+        print "framerate seems not coherent ! Stopping..."
         return -1
     if not os.path.exists(out_path):
         os.makedirs(out_path)
@@ -239,7 +239,7 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br<maxi,
                                #facecolor='green', alpha=0.2)
     ymin, ymax = plot_mplay_br.get_ylim()
-    plot_mplay_br.set_title('Mplayer bitrate and maximum rate')
+    plot_mplay_br.set_title('Instant bitrate (from mplayer)')
     plot_mplay_br.set_xlabel('Frame number')
     plot_mplay_br.set_ylabel('Bit rate (kbps)')
     plot_mplay_br.text(1.0, 1.01,
@@ -265,7 +265,7 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
         #plot_ave_br.set_ylim([ave_bitrate_min, ave_bitrate_max])
     plot_ave_br.plot(x_val, ave_br, 'y-')
     plot_ave_br.fill_between(x_val, ave_br, facecolor='y', alpha=0.5)
-    plot_ave_br.set_title('Mplayer average bitrate')
+    plot_ave_br.set_title('Average bitrate (from mplayer)')
     plot_ave_br.set_xlabel('Frame number')
     plot_ave_br.set_ylabel('bitrate')
 
@@ -282,7 +282,7 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate<maxi,
                          #facecolor='green', alpha=0.2)
     ymin, ymax = plot_br.get_ylim()
-    plot_br.set_title('Instant bitrate and maximum rate')
+    plot_br.set_title('Instant bitrate (calculated from image sizes)')
     plot_br.set_xlabel('Frame number')
     plot_br.set_ylabel('Bit rate (kbps)')
     br_over_pcent = (br_max - maxi)*100/maxi
@@ -323,7 +323,6 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
 # doc: http://matplotlib.org/users/event_handling.html
 #------------------------------------------------------------------------------
 def pick_value(event):
-    global fig
     global plot_text
 
     msg = "Clicked on: frame=%5d, value=%5d" %(event.xdata, event.ydata)
@@ -336,34 +335,41 @@ def pick_value(event):
 #------------------------------------------------------------------------------
 # plot_multiple_vid_data
 #------------------------------------------------------------------------------
-def plot_multiple_vid_data(*options):
+def plot_multiple_vid_data(in_path, out_path, framerate, display, save):
     """
     Plot every scenarios
     """
-    opt = options[0]
-    if (
-        opt.has_key('out_path') and
-        opt.has_key('in_path') and
-        opt.has_key('display') and
-        opt.has_key('framerate') and
-        opt.has_key('save')
-    ):
-        print "All arguments are present"
-    else:
-        print "Missing arguments ! Stopping..."
+    #
+    #Check parameters
+    #
+    if in_path is None:
+        print "in_file must be provided ! Stopping..."
+        return -1
+    if out_path is None:
+        print "out_path must be provided ! Stopping..."
+        return -1
+    if framerate is None:
+        print "framerate must be provided ! Stopping..."
+        return -1
+    if display is None:
+        print "display must be provided ! Stopping..."
+        return -1
+    if save is None:
+        print "save must be provided ! Stopping..."
+        return -1
+    if not os.path.isdir(in_path):
+        print "Missing path ! Stopping..."
+        return -1
+    if not isinstance(framerate, int) or framerate < 1 or framerate > 240:
+        print "framerate seems not coherent ! Stopping..."
         return -1
 
     #Get every csv files in directory
-    files = list_files_in_dir(opt['in_path'], ("log",))
-
+    files = list_files_in_dir(in_path, ("log",))
+    print files
     for f in files:
-        fullpath = os.path.join(opt['in_path'], f)
-        if (plot_vid_data(fullpath,
-                          opt['out_path'],
-                          opt['framerate'],
-                          opt['display'],
-                          opt['save']) < 0
-            ):
+        fullpath = os.path.join(in_path, f)
+        if plot_vid_data(fullpath, out_path, framerate, display, save) < 0:
             return -1
 
     return 0
@@ -371,9 +377,10 @@ def plot_multiple_vid_data(*options):
 #------------------------------------------------------------------------------
 # main
 #------------------------------------------------------------------------------
-if __name__ == '__main__':
-
-    args = {}
+def main ():
+    """
+    Main function, call for command line
+    """
     parser = argparse.ArgumentParser(description='Automated ploting using feeded video',
         formatter_class = lambda prog: argparse.HelpFormatter(prog,max_help_position = 30))
     #I/O options
@@ -392,7 +399,8 @@ if __name__ == '__main__':
     parser.add_argument('-s', '--save', action='store_true', required=False,
         dest='save', default=False,
         help='save graphs to output directory or not (default: % (default)s)')
-    args.update(vars(parser.parse_args())) #Args to dictionnary
+
+    args = vars(parser.parse_args())
 
     if args['out_path'][-1:] is not "/":
         args['out_path'] = "%s/" % (args['out_path'])
@@ -404,10 +412,17 @@ if __name__ == '__main__':
                      args['framerate'],
                      args['display'],
                      args['save'])
-    else:
+    elif os.path.isdir(args['in_path']):
         if args['in_path'][-1:] is not "/":
             args['in_path'] = "%s/" % (args['in_path'])
-        if os.path.exists(args['in_path']):
-            plot_multiple_vid_data(args)
-        else:
-            print "The input directory doesn't exist !"
+        plot_multiple_vid_data(args['in_path'],
+                               args['out_path'],
+                               args['framerate'],
+                               args['display'],
+                               args['save'])
+    else:
+        print "The input directory/file doesn't exist !"
+
+
+if __name__ == '__main__':
+    main()

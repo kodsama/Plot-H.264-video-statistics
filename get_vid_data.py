@@ -14,11 +14,25 @@ from general_functions import list_files_in_dir
 #------------------------------------------------------------------------------
 # plot_vid_in_dir
 #------------------------------------------------------------------------------
-def plot_vid_in_dir(in_path, out_path, extensions, framerate):
+def plot_vid(in_path, out_path, extensions, framerate):
     """
     List videos in in_path, plays them to get statistics anr return path
     to the vstat file
     """
+
+    #Check that parameters are not missing
+    if (not in_path or not out_path or not extensions or not framerate):
+        print "Error: at least one of the parameters is empty !"
+        return -1
+    if not os.path.exists(in_path):
+        print "Error: in_path doesn't exist !"
+        return -1
+    if not isinstance(framerate, int) or framerate < 1 or framerate > 240:
+        print "Error: the framerate provided is not valid !"
+        return -1
+    if not isinstance(extensions, (list, tuple)):
+        if isinstance(extensions, str):
+            extensions = (extensions,)
 
     #Initialize count plots to zero
     count_processed = 0
@@ -27,23 +41,28 @@ def plot_vid_in_dir(in_path, out_path, extensions, framerate):
         os.makedirs(out_path)
     os.chdir(out_path)
 
-    #Check that parameters are not missing
-    if (not in_path or not out_path or not extensions or not framerate):
-        print "Error: at least one of the parameters is empty !"
+    #If in_path is a directory: list files in folder
+    print "================================"
+    if os.path.isdir(in_path):
+        print "Processing folder"
+        in_path_list = list_files_in_dir(in_path, extensions)
+        if not isinstance(extensions, (list, tuple)): #received a int -> error
+            return -1
+    #If it is a file, only process it
+    elif os.path.isfile(in_path):
+        print "Processing file"
+        in_path_list = (in_path,)
+    #Not a file or directory, issue error
+    else:
+        print "Error: it seems that the in argument isn't a file or folder !"
         return -1
+    print "================================"
 
-    if not isinstance(extensions, (list, tuple)):
-        if isinstance(extensions, str):
-            extensions = (extensions,)
-    #List files in folder
-    in_path_list = list_files_in_dir(in_path, extensions)
-    if not isinstance(extensions, (list, tuple)): #received number -> error
-        return -1
     #Erase possible previous vstat files in folder
     for fname in glob.glob(os.path.join(out_path, 'vstats*')):
         os.remove(fname)
 
-    print "Found %d files to process." % len(in_path_list)
+    print "Found %d file(s) to process." % len(in_path_list)
 
     for files in in_path_list:
         #Process files in folder
@@ -72,7 +91,6 @@ def plot_vid_in_dir(in_path, out_path, extensions, framerate):
             stat_file = os.path.splitext(os.path.split(files)[1])[0] + ".log"
             os.rename(vstat_file, stat_file)
             plot_vid_data(stat_file, out_path, framerate, 0, 1)
-
             #One plot finished, increment plot count
             count_processed += 1
 
@@ -125,10 +143,16 @@ def main():
                         default=25, help='framerate of the input video')
 
     args = vars(parser.parse_args())
-    output = plot_vid_in_dir(args['in_string_path'],
-                             args['out_string_path'],
-                             args['extensions'],
-                             args['framerate'])
+
+    #Start test scenario
+    if os.path.exists(args['in_string_path']):
+        output = plot_vid(args['in_string_path'],
+                          args['out_string_path'],
+                          args['extensions'],
+                          args['framerate'])
+    else:
+        print "The input directory/file doesn't exist !"
+
     print "================================"
     print "Processed videos with success: %d" % output
 
