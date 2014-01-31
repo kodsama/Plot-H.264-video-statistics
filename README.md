@@ -1,4 +1,4 @@
-mplayer-plot_h264_data
+mplayer - plot H.264 video data
 ======================
 
 Draw statistics about H.264 video(s) in a folder pr a single video.
@@ -17,21 +17,20 @@ QP values
 
 Usage
 -----
+
+    $ ./get_vid_data.py -h
+    $ ./plot_vid_data.py -h
+    $ ./get_vid_data.py -i input/folder -o output/folder -f 25 -e mkv ps
+    $ ./plot_vid_data.py -i input/folder -o output/folder -f 25 -e mkv ps
+    $ ./get_vid_data.py -i input/file.mp4 -f 25 -d
+    $ ./plot_vid_data.py -i input/vstats_xxx.log -f 25 -d
+
 Get command list
-$ ./get_vid_data.py -h
-$ ./plot_vid_data.py -h
-
+Get command list
 Draw statistics from a folder of .mkv and .ps files (25 fps) to png files
-$ ./get_vid_data.py -i input/folder -o output/folder -f 25 -e mkv ps
-
 Draw statistics from a folder of vstats.log files (25 fps) to png files
-$ ./plot_vid_data.py -i input/folder -o output/folder -f 25 -e mkv ps
-
 Display statistics from a file (25 fps)
-$ ./get_vid_data.py -i input/file.mp4 -f 25 -d
-
 Display statistics from a vstats file (25 fps)
-$ ./plot_vid_data.py -i input/vstats_xxx.log -f 25 -d
 
 Files
 -----
