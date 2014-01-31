@@ -72,7 +72,7 @@ def plot_vid(in_path, out_path, extensions, framerate):
         filename = os.path.split(files)[1]
         print "Processing %s" % filename
         vstat_file = None
-        if handle_mplayer(out_path, files, framerate) < 0: #Return < 0 indicates a crash
+        if handle_mplayer(out_path, files, framerate) < 0: #mplayer crashed
             print "Displayed data will be incomplete"
             count_failed += 1
         else:
@@ -119,7 +119,7 @@ def handle_mplayer(out_path, in_file, fps):
     #execute mplayer
     command = ' '.join(args)
     fname = os.path.join (out_path,
-                          (os.path.splitext(os.path.basename(in_file))[0] + 
+                          (os.path.splitext(os.path.basename(in_file))[0] +
                           "_mplayer_error.log"))
 
     with io.open(fname, 'wb') as writer, io.open(fname, 'rb', 1) as reader:
@@ -149,14 +149,14 @@ def main():
     Main function, call for command line
     """
     parser = argparse.ArgumentParser(description='Process arguments')
-    parser.add_argument('-i', '--in', dest='in_string_path',
+    parser.add_argument('-i', '--in', dest='in_path',
                         type=str, required=True,
                         default="~/", help='path to videos directory')
     parser.add_argument('-e', '--ext', dest='extensions',
                         type=str, required=True,
                         default="mp4 h264 mkv m4v", nargs='+',
                         help='extensions of files separated by spaces')
-    parser.add_argument('-o', '--out', dest='out_string_path',
+    parser.add_argument('-o', '--out', dest='out_path',
                         type=str, required=True,
                         default="~/Plots", help='path to output plots')
     parser.add_argument('-f', '--fps', dest='framerate',
@@ -166,17 +166,16 @@ def main():
     args = vars(parser.parse_args())
 
     #Start test scenario
-    if os.path.exists(args['in_string_path']):
-        success, fail = plot_vid(args['in_string_path'],
-                          args['out_string_path'],
+    if os.path.exists(args['in_path']):
+        success, fail = plot_vid(args['in_path'],
+                          args['out_path'],
                           args['extensions'],
                           args['framerate'])
+        print "================================"
+        print ("Processed videos: %d (succeeded: %d, failed:%d)"
+                % (success + fail, success, fail))
     else:
         print "The input directory/file doesn't exist !"
-
-    print "================================"
-    print ("Processed videos: %d (succeeded: %d, failed:%d)"
-            % (success + fail, success, fail))
 
 if __name__ == "__main__":
     main()

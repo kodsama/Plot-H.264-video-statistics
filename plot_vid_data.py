@@ -47,10 +47,10 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     if not isinstance(framerate, int) or framerate < 1 or framerate > 120:
         print "framerate seems not coherent ! Stopping..."
         return -1
-    if not os.path.exists(out_path):
+    if save and not os.path.exists(out_path):
         os.makedirs(out_path)
 
-    print (">>>>> Processing %s" % in_file)
+    print (">>> Starting plot of %s" % in_file)
     try:
         csv = mlab.csv2rec(in_file, comments='*', delimiter=' ')
     except IndexError:
@@ -296,16 +296,11 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     fig.subplots_adjust(top=0.94)
 
     #
-    # Events (if display)
-    #
-    if display:
-        fig.canvas.mpl_connect('button_press_event', pick_value)
-    #
     #Save to png (after resize)
     #
-    if out_path[-1:] is not "/":
-        out_path = "%s/" % out_path
     if save:
+        if out_path[-1:] is not "/":
+            out_path = "%s/" % out_path
         save_file = (out_path + os.path.splitext(os.path.basename(in_file))[0]
             + ".png")
         plt.savefig(save_file, format='png', dpi=100, bbox_inches='tight')
@@ -314,8 +309,9 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     #Display
     #
     if display:
+        fig.canvas.mpl_connect('button_press_event', pick_value)
         plt.show()
-    print (">>>>> Finished %s" % in_file)
+    print (">>> Finished plotting %s" % in_file)
     return 0
 
 #------------------------------------------------------------------------------
@@ -357,12 +353,13 @@ def plot_multiple_vid_data(in_path, out_path, framerate, display, save):
     if save is None:
         print "save must be provided ! Stopping..."
         return -1
-    if not os.path.isdir(in_path):
+    if save and not os.path.isdir(in_path):
         print "Missing path ! Stopping..."
         return -1
     if not isinstance(framerate, int) or framerate < 1 or framerate > 240:
         print "framerate seems not coherent ! Stopping..."
         return -1
+
 
     #Get every csv files in directory
     files = list_files_in_dir(in_path, ("log",))
@@ -387,8 +384,8 @@ def main ():
     parser.add_argument('-i', '--input-path', type=str, required=True,
         dest='in_path', default=None, metavar='',
         help='input directory with .csv files to plot (default: % (default)s)')
-    parser.add_argument('-o', '--output-path', type=str, required=True,
-        dest='out_path', default=os.path.dirname(os.path.realpath(__file__)),
+    parser.add_argument('-o', '--output-path', type=str, required=False,
+        dest='out_path', default=None,
         metavar='', help='output files path (default: % (default)s)')
     parser.add_argument('-f', '--fps', dest='framerate',
                         type=int, required=False,
@@ -402,8 +399,15 @@ def main ():
 
     args = vars(parser.parse_args())
 
+    #Check arguments
     if args['out_path'][-1:] is not "/":
         args['out_path'] = "%s/" % (args['out_path'])
+    if !args['display'] and !args['save']:
+        print "You must at least choose one option"
+        return -1
+    if args['save'] and args['out_path'] == None:
+        print "Please specify a output path"
+        return -1
 
     #Start test scenario
     if os.path.isfile(args['in_path']):
