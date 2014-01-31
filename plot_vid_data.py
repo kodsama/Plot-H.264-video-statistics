@@ -26,29 +26,24 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
     #
     #Check parameters
     #
-    if in_file is None:
+    if not isinstance(in_file, str):
         print "in_file must be provided ! Stopping..."
         return -1
-    if out_path is None:
+    if not isinstance(out_path, str):
         print "out_path must be provided ! Stopping..."
         return -1
-    if framerate is None:
-        print "framerate must be provided ! Stopping..."
+    if not isinstance(display, int) or not isinstance(save, int):
+        print "display and save must be provided ! Stopping..."
         return -1
-    if display is None:
-        print "display must be provided ! Stopping..."
-        return -1
-    if save is None:
-        print "save must be provided ! Stopping..."
-        return -1
-    if not os.path.isfile(in_file):
-        print "Missing file ! Stopping..."
-        return -1
-    if not isinstance(framerate, int) or framerate < 1 or framerate > 120:
+    if not isinstance(framerate, int) or framerate < 1 or framerate > 240:
         print "framerate seems not coherent ! Stopping..."
         return -1
     if save and not os.path.exists(out_path):
         os.makedirs(out_path)
+    if not os.path.isfile(in_file):
+        print "Missing file ! Stopping..."
+        return -1
+
 
     print (">>> Starting plot of %s" % in_file)
     try:
@@ -320,13 +315,14 @@ def plot_vid_data(in_file, out_path, framerate, display, save):
 #------------------------------------------------------------------------------
 def pick_value(event):
     global plot_text
-
-    msg = "Clicked on: frame=%5d, value=%5d" %(event.xdata, event.ydata)
-    plot_text = fig.text(0.5, 0.007, msg, fontsize=12,
-                         horizontalalignment='center',
-                         bbox={'facecolor':'red', 'alpha':1, 'pad':10})
-    plt.show()
-    print msg
+    try:
+        msg = "Clicked on: frame=%5d, value=%5d" %(event.xdata, event.ydata)
+        plot_text = fig.text(0.5, 0.007, msg, fontsize=12,
+                            horizontalalignment='center',
+                            bbox={'facecolor':'red', 'alpha':1, 'pad':10})
+        plt.show()
+    except TypeError:
+        pass
 
 #------------------------------------------------------------------------------
 # plot_multiple_vid_data
@@ -338,28 +334,21 @@ def plot_multiple_vid_data(in_path, out_path, framerate, display, save):
     #
     #Check parameters
     #
-    if in_path is None:
+    if not isinstance(in_path, str):
         print "in_file must be provided ! Stopping..."
         return -1
-    if out_path is None:
+    if not isinstance(out_path, int):
         print "out_path must be provided ! Stopping..."
         return -1
-    if framerate is None:
-        print "framerate must be provided ! Stopping..."
-        return -1
-    if display is None:
-        print "display must be provided ! Stopping..."
-        return -1
-    if save is None:
-        print "save must be provided ! Stopping..."
-        return -1
-    if save and not os.path.isdir(in_path):
-        print "Missing path ! Stopping..."
+    if not isinstance(display, int) or not isinstance(save, int):
+        print "display or save must be provided ! Stopping..."
         return -1
     if not isinstance(framerate, int) or framerate < 1 or framerate > 240:
         print "framerate seems not coherent ! Stopping..."
         return -1
-
+    if save and not os.path.isdir(in_path):
+        print "Missing path ! Stopping..."
+        return -1
 
     #Get every csv files in directory
     files = list_files_in_dir(in_path, ("log",))
@@ -402,7 +391,7 @@ def main ():
     #Check arguments
     if args['out_path'][-1:] is not "/":
         args['out_path'] = "%s/" % (args['out_path'])
-    if !args['display'] and !args['save']:
+    if not args['display'] and not args['save']:
         print "You must at least choose one option"
         return -1
     if args['save'] and args['out_path'] == None:

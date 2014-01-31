@@ -16,25 +16,35 @@ from general_functions import list_files_in_dir
 #------------------------------------------------------------------------------
 # plot_vid_in_dir
 #------------------------------------------------------------------------------
-def plot_vid(in_path, out_path, extensions, framerate):
+def plot_vid(in_path, out_path, extensions, framerate, display, save):
     """
     List videos in in_path, plays them to get statistics anr return path
     to the vstat file
     """
 
     #Check that parameters are not missing
-    if (not in_path or not out_path or not extensions or not framerate):
+    if (not isinstance(in_path, str)
+        or (out_path and not isinstance(out_path, str))):
         print "Error: at least one of the parameters is empty !"
         return -1
     if not os.path.exists(in_path):
-        print "Error: in_path doesn't exist !"
+        print "Error: input doesn't exist !"
         return -1
     if not isinstance(framerate, int) or framerate < 1 or framerate > 240:
         print "Error: the framerate provided is not valid !"
         return -1
+    if not isinstance(display, int) or not isinstance(save, int):
+        print "display and save must be boolean"
+        return -1
     if not isinstance(extensions, (list, tuple)):
         if isinstance(extensions, str):
             extensions = (extensions,)
+        else:
+            print "extensions must be a list or string"
+            return -1
+
+    if not out_path :
+        out_path = os.path.split(in_path)[0]
 
     #Initialize count plots to zero
     count_suceeded = 0
@@ -72,7 +82,7 @@ def plot_vid(in_path, out_path, extensions, framerate):
         filename = os.path.split(files)[1]
         print "Processing %s" % filename
         vstat_file = None
-        if handle_mplayer(out_path, files, framerate) < 0: #mplayer crashed
+        if handle_mplayer(files, out_path, framerate) < 0: #mplayer crashed
             print "Displayed data will be incomplete"
             count_failed += 1
         else:
@@ -97,18 +107,32 @@ def plot_vid(in_path, out_path, extensions, framerate):
         else:
             stat_file = os.path.splitext(os.path.split(files)[1])[0] + ".log"
             os.rename(vstat_file, stat_file)
-            plot_vid_data(stat_file, out_path, framerate, 0, 1)
+            plot_vid_data(stat_file, out_path, framerate, display, save)
+            #Remove vstats file
+            os.remove(stat_file)
 
     return (count_suceeded, count_failed)
 
 #------------------------------------------------------------------------------
 # handle_mplayer
 #------------------------------------------------------------------------------
-def handle_mplayer(out_path, in_file, fps):
+def handle_mplayer(in_file, out_path, fps):
     """
     Calls mplayer to play video with vstats activated
     to create a statistics file to be parsed for plotting
     """
+    if (not isinstance(in_file, str)
+        or not isinstance(out_path, str)
+        or not isinstance(fps, int)):
+        print "One of the parameter is incorrect !"
+        return -1
+    if not os.path.isfile(in_file) or not os.path.isdir(out_path):
+        print "in_file and/or out_path doesn't exist"
+        return -1
+    if fps < 1 or fps > 240:
+        print "The framerate provided is incorrect"
+        return -1
+
     args = []
     args.append("mplayer")
     args.append("-lavdopts vstats") #Create stats file
@@ -157,20 +181,36 @@ def main():
                         default="mp4 h264 mkv m4v", nargs='+',
                         help='extensions of files separated by spaces')
     parser.add_argument('-o', '--out', dest='out_path',
-                        type=str, required=True,
-                        default="~/Plots", help='path to output plots')
+                        type=str, required=False,
+                        default=None, help='path to output plots')
     parser.add_argument('-f', '--fps', dest='framerate',
                         type=int, required=False,
                         default=25, help='framerate of the input video')
+    parser.add_argument('-d', '--display', action='store_true', required=False,
+                        dest='display', default=False,
+                        help='display graphs (default: % (default)s)')
+    parser.add_argument('-s', '--save', action='store_true', required=False,
+                        dest='save', default=False,
+                        help='save graphs (default: % (default)s)')
 
     args = vars(parser.parse_args())
+
+    #Check arguments
+    if not args['display'] and not args['save']:
+        print "You must at least choose one option"
+        return -1
+    if args['save'] and args['out_path'] == None:
+        print "Please specify a output path"
+        return -1
 
     #Start test scenario
     if os.path.exists(args['in_path']):
         success, fail = plot_vid(args['in_path'],
                           args['out_path'],
                           args['extensions'],
-                          args['framerate'])
+                          args['framerate'],
+                          args['display'],
+                          args['save'])
         print "================================"
         print ("Processed videos: %d (succeeded: %d, failed:%d)"
                 % (success + fail, success, fail))
