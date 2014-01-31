@@ -18,19 +18,18 @@ QP values
 Usage
 -----
 
+    $ Get command list
     $ ./get_vid_data.py -h
+    $ Get command list
     $ ./plot_vid_data.py -h
+    $ Draw statistics from a folder of .mkv and .ps files (25 fps) to png files
     $ ./get_vid_data.py -i input/folder -o output/folder -f 25 -e mkv ps
+    $ Draw statistics from a folder of vstats.log files (25 fps) to png files
     $ ./plot_vid_data.py -i input/folder -o output/folder -f 25 -e mkv ps
+    $ Display statistics from a file (25 fps)
     $ ./get_vid_data.py -i input/file.mp4 -f 25 -d
+    $ Display statistics from a vstats file (25 fps)
     $ ./plot_vid_data.py -i input/vstats_xxx.log -f 25 -d
-
-Get command list
-Get command list
-Draw statistics from a folder of .mkv and .ps files (25 fps) to png files
-Draw statistics from a folder of vstats.log files (25 fps) to png files
-Display statistics from a file (25 fps)
-Display statistics from a vstats file (25 fps)
 
 Files
 -----
