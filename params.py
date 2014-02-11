@@ -12,55 +12,66 @@ class VideoParameters:
     If an invalid value is provided, parameter is resetted to default
     """
 
-    def __init__(self, **kwargs):
+    def __init__(self, *args):
         """
         Initialize the parameters and fills it in
         """
         self.in_file = None
         self.out_file = None
+        self.stat_file = None
         self.software = None
         self.framerate = None
         self.display = False
         self.save = False
         self.create_out_dir = True
-        self.good_to_go = False
+        self.good_to_get = False
+        self.good_to_plot = False
 
         self.map = {
             'in_file': self.set_in_file,
             'out_file' : self.set_out_file,
+            'stat_file' : self.set_stat_file,
             'software' : self.set_software,
             'framerate' : self.set_framerate,
             'display' : self.set_display,
             'save' : self.set_save
             }
 
-        for key, value in kwargs.iteritems():
+        for key, value in sorted(args[0].iteritems()):
             try:
                 self.map[key](value)
             except KeyError:
                 pass
 
-#-------------------------------------------------------------------------------
-# internal definitions
-#-------------------------------------------------------------------------------
-    def check_if_good_to_go(self):
+    def check_if_good_to_get(self):
         """
-        Check that every needed parameter is set
+        Check that every needed parameter is set for getting video stats
         Parameters must be set through the class functions to ensure
         that they are the correct type
         """
         if (self.in_file is None or self.out_file is None or
             self.software is None or self.framerate is None):
-            self.good_to_go = False
+            self.good_to_get = False
         elif self.display == False and self.save == False:
-            self.good_to_go = False
+            self.good_to_get = False
         else:
-            self.good_to_go = True
+            self.good_to_get = True
         return 0
 
-#-------------------------------------------------------------------------------
-# set definitions
-#-------------------------------------------------------------------------------
+    def check_if_good_to_plot(self):
+        """
+        Check that every needed parameter is set to plot graphs from stats
+        Parameters must be set through the class functions to ensure
+        that they are the correct type
+        """
+        if (self.stat_file is None or self.framerate is None):
+            self.good_to_plot = False
+        elif self.display == False and self.save == False:
+            self.good_to_plot = False
+        else:
+            self.good_to_plot = True
+        return 0
+
     def set_in_file(self, string):
         """
         Check and set the file path parameter
@@ -72,7 +83,7 @@ class VideoParameters:
             self.in_file = None
             return -1
 
-        if not os.path.isfile(string):
+        if not os.path.isfile(os.path.abspath(string)):
             print "Error: input file doesn't exist !"
         else:
             self.in_file = os.path.abspath(string)
@@ -89,7 +100,7 @@ class VideoParameters:
             self.out_file = None
             return -1
 
-        if os.path.isfile(string):
+        if os.path.isfile(os.path.abspath(string)):
             self.out_file = os.path.abspath(string)
         elif os.path.splitext(string)[1] == "":
             if self.in_file is not None:
@@ -105,10 +116,29 @@ class VideoParameters:
                         print "Folder doesn't exist and can't be created"
                         self.out_file = None
                         return -1
+                no_ext_file = os.path.splitext(self.in_file)[0]
                 self.out_file = os.path.join(string,
-                                             os.path.split(self.in_file)[1])
+                                             os.path.split(no_ext_file)[1])
             else :
                 print "Can't set the output_path, need input file"
+        return 0
+
+    def set_stat_file(self, string):
+        """
+        Check and set the output file path
+        """
+        try:
+            string = str(string)
+        except ValueError:
+            print "the path provided is not a string"
+            self.stat_file = None
+            return -1
+
+        if os.path.isfile(os.path.abspath(string)):
+            self.stat_file = os.path.abspath(string)
+        else :
+            print "It seems that the stat file doesn't exist"
+            return -1
         return 0
 
     def set_software(self, string):
@@ -134,7 +164,7 @@ class VideoParameters:
             print "It seems that the framerate is not an int"
             self.framerate = None
             return -1
-        if 1 < value < 240:
+        if not 1 < value < 240:
             print "Framerate provided is not realistic"
             self.framerate = None
             return -1
@@ -179,3 +209,6 @@ class VideoParameters:
         else:
             self.create_out_dir = boolean
         return 0
+
+if __name__ == "__main__":
+    print "This part is not meant to be called directly"

@@ -1,0 +1,67 @@
+#!/usr/bin/env python
+# coding: utf-8
+"""
+Gets data from a video (most likely H.264 stream) using mplayer and plots it
+"""
+import os
+import argparse
+from get import GetStats as get
+from params import VideoParameters
+
+def handle_direct_call():
+    """
+    Handles function calls from shell
+    """
+    arg_dict = parse_arguments()
+    video_stat_plot(arg_dict)
+
+def parse_arguments():
+    """
+    Parse the arguments and put them in a dictionnary
+    """
+    parser = argparse.ArgumentParser(description='Process arguments')
+    parser.add_argument('-i', '--in', dest='in_path',
+                        type=str, required=True,
+                        default="~/", help='path to videos directory')
+    parser.add_argument('-e', '--ext', dest='extensions',
+                        type=str, required=True,
+                        default="mp4 h264 mkv m4v", nargs='+',
+                        help='extensions of files separated by spaces')
+    parser.add_argument('-o', '--out', dest='out_path',
+                        type=str, required=False,
+                        default=None, help='path to output plots')
+    parser.add_argument('-f', '--fps', dest='framerate',
+                        type=int, required=False,
+                        default=25, help='framerate of the input video')
+    parser.add_argument('-d', '--display', action='store_true', required=False,
+                        dest='display', default=False,
+                        help='display graphs (default: % (default)s)')
+    parser.add_argument('-s', '--save', action='store_true', required=False,
+                        dest='save', default=False,
+                        help='save graphs (default: % (default)s)')
+
+    args = vars(parser.parse_args())
+
+    #Check arguments
+    if not args['display'] and not args['save']:
+        print "You must at least choose one option"
+        return -1
+    if args['save'] and args['out_path'] == None:
+        print "Please specify a output path"
+        return -1
+    return args
+
+def video_stat_plot(args):
+    """
+    Calls the functions for plotting the video statistics
+    """
+    print args
+    if os.path.isfile(args['in_path']):
+        args['in_file'] = args['in_path']
+        args['out_file'] = args['out_path']
+        args['software'] = 'mplayer'
+        vid_properties = VideoParameters(args)
+        success, fail = get.get_single_vid(vid_properties)
+
+if __name__ == "__main__":
+    handle_direct_call()
