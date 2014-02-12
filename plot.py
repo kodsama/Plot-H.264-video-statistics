@@ -3,56 +3,50 @@
 """
 Python script that plots video data from mplayer
 """
-import os
-import numpy
-import matplotlib.pyplot as plt
-import matplotlib.mlab as mlab
-import matplotlib.cbook as cbook
-from common import OsRelated
+from os import path, makedirs
+from numpy import array
+from matplotlib import pyplot as plt
+from matplotlib import mlab as mlab
+from matplotlib import cbook as cbook
+from common import list_files_in_dir
 
-class PlotStats:
+class PlotStats(object):
     """
     Contains the plotting definitions
     """
-    opts_separator = '|'
-    global fig
-    global plot_text
 
-    def plot_vid_data(in_file, out_path, framerate, display, save):
+    def __init__(self):
         """
-        Plot a single video data
+        Initialize the parameters and fills it in
         """
-        global fig
-        #
-        #Check parameters
-        #
-        if not isinstance(in_file, str):
-            print "in_file must be provided ! Stopping..."
-            return -1
-        if not isinstance(out_path, str):
-            print "out_path must be provided ! Stopping..."
-            return -1
-        if not isinstance(display, int) or not isinstance(save, int):
-            print "display and save must be provided ! Stopping..."
-            return -1
-        if not isinstance(framerate, int) or framerate < 1 or framerate > 240:
-            print "framerate seems not coherent ! Stopping..."
-            return -1
-        if save and not os.path.exists(out_path):
-            os.makedirs(out_path)
-        if not os.path.isfile(in_file):
-            print "Missing file ! Stopping..."
-            return -1
+        self.fig = None
+        self.plot_text = None
 
-
-        print (">>> Starting plot of %s" % in_file)
+    def plot_single_vid_stats(self, par):
+        """
+        Plot a single video stats data
+        """
+        #Check that we are good to go
         try:
-            csv = mlab.csv2rec(in_file, comments='*', delimiter=' ')
+            par.check_if_good_to_plot()
+        except:
+            print "Error checking if good to plot, is object VideoParameters ?"
+            return -1
+        if not par.good_to_plot:
+            print "Missing parameters to plot video"
+            return -1
+
+        print (">>> Starting plot of %s" % par.in_file)
+        try:
+            csv = mlab.csv2rec(par.stat_file, comments='*', delimiter=' ')
         except IndexError:
-            print "File seems empty ! Stopping..."
+            print "File seems empty !"
+            return -1
+        except OSError:
+            print "File doesn't exist !"
             return -1
         if csv is None:
-            print "Error when opening file ! Stopping..."
+            print "Error when opening file !"
             return -1
         #
         #Separate frames data
@@ -153,7 +147,7 @@ class PlotStats:
         qp_ave /= frames
 
 
-        filename = os.path.splitext(os.path.basename(in_file))[0]
+        filename = path.splitext(path.basename(par.in_file))[0]
         #
         #Create picture title and bitrate
         #
@@ -161,7 +155,7 @@ class PlotStats:
         test_str.append("Video: %s" % filename)
         test_str.append("                     maximum bitrate:%s" % maxi)
         test_str.append("                     gop:%s" % gop)
-        test_str.append("                     framerate:%s" % framerate)
+        test_str.append("                     framerate:%s" % par.framerate)
         test_str = ''.join(test_str)
 
         #
@@ -177,10 +171,10 @@ class PlotStats:
 
         goback = 0
         for fr in x_val[:-1]:
-            if goback < framerate:
-                if fr >= framerate:
-                    goback = framerate
-                elif fr < framerate:
+            if goback < par.framerate:
+                if fr >= par.framerate:
+                    goback = par.framerate
+                elif fr < par.framerate:
                     goback = fr
             if goback <= 1:
                 continue
@@ -196,7 +190,7 @@ class PlotStats:
                 elif instant_bitrate[fr] < br_min:
                     br_min = instant_bitrate[fr]
 
-        instant_bitrate = numpy.array(instant_bitrate)
+        instant_bitrate = array(instant_bitrate)
         br_over_pcent = (br_max - maxi)*100/maxi
         br_over_num = br_fr_above_maxi*100/frames
         mplay_over_pcent = (mplay_bitrate_max - maxi)*100/maxi
@@ -206,8 +200,8 @@ class PlotStats:
         #
         #Plot graphs
         #
-        fig = plt.figure(figsize=(20.0, 16.0))
-        fig.suptitle(test_str)
+        self.fig = plt.figure(figsize=(20.0, 16.0))
+        self.fig.suptitle(test_str)
 
         #Plot QP values
         plot_qp = plt.subplot2grid((4, 2), (3, 1))
@@ -287,75 +281,55 @@ class PlotStats:
             horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
             transform=plot_br.transAxes)
 
-        fig.tight_layout()
-        fig.subplots_adjust(top=0.94)
+        self.fig.tight_layout()
+        self.fig.subplots_adjust(top=0.94)
 
         #
         #Save to png (after resize)
         #
-        if save:
-            if out_path[-1:] is not "/":
-                out_path = "%s/" % out_path
-            save_file = (out_path + os.path.splitext(os.path.basename(in_file))[0]
-                + ".png")
+        if par.save:
+            save_file = par.out_file + ".png"
             plt.savefig(save_file, format='png', dpi=100, bbox_inches='tight')
 
         #
         #Display
         #
-        if display:
-            fig.canvas.mpl_connect('button_press_event', pick_value)
+        if par.display:
+            self.fig.canvas.mpl_connect('button_press_event', self.pick_value)
             plt.show()
-        print (">>> Finished plotting %s" % in_file)
+        print (">>> Finished plotting %s" % par.in_file)
         return 0
 
-    def pick_value(event):
+    def pick_value(self, event):
         """
         Handles pick event
         doc: http://matplotlib.org/users/event_handling.html
         """
-        global plot_text
         try:
             msg = "Clicked on: frame=%5d, value=%5d" %(event.xdata, event.ydata)
-            plot_text = fig.text(0.5, 0.007, msg, fontsize=12,
+            self.plot_text = self.fig.text(0.5, 0.007, msg, fontsize=12,
                                 horizontalalignment='center',
                                 bbox={'facecolor':'red', 'alpha':1, 'pad':10})
             plt.show()
         except TypeError:
             pass
 
-    def plot_multiple_vid_data(in_path, out_path, framerate, display, save):
+    def plot_multiple_vid_stats(self):
         """
         Plot every scenarios
         """
-        #
-        #Check parameters
-        #
-        if not isinstance(in_path, str):
-            print "in_file must be provided ! Stopping..."
-            return -1
-        if not isinstance(out_path, int):
-            print "out_path must be provided ! Stopping..."
-            return -1
-        if not isinstance(display, int) or not isinstance(save, int):
-            print "display or save must be provided ! Stopping..."
-            return -1
-        if not isinstance(framerate, int) or framerate < 1 or framerate > 240:
-            print "framerate seems not coherent ! Stopping..."
-            return -1
-        if save and not os.path.isdir(in_path):
-            print "Missing path ! Stopping..."
-            return -1
-
-        #Get every csv files in directory
-        files = OsRelated.list_files_in_dir(in_path, ("log",))
-        print files
-        for f in files:
-            fullpath = os.path.join(in_path, f)
-            if plot_vid_data(fullpath, out_path, framerate, display, save) < 0:
-                return -1
-
+        #TODO
         return 0
+
+        ##Get every csv files in directory
+        #files = list_files_in_dir(in_path, ("log",))
+        #print files
+        #for f in files:
+            #fullpath = path.join(in_path, f)
+            #if plot_vid_data(fullpath, out_path, framerate, display, save) < 0:
+                #return -1
+
+        #return 0
 
 if __name__ == "__main__":
     print "This part is not meant to be called directly"

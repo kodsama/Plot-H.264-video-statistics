@@ -3,9 +3,9 @@
 """
 Gets data from a video (most likely H.264 stream) using mplayer and plots it
 """
-import os
 import argparse
-from get import GetStats as get
+from os import path
+from get import GetStats
 from params import VideoParameters
 
 def handle_direct_call():
@@ -55,13 +55,15 @@ def video_stat_plot(args):
     """
     Calls the functions for plotting the video statistics
     """
-    print args
-    if os.path.isfile(args['in_path']):
+    if path.isfile(args['in_path']):
         args['in_file'] = args['in_path']
         args['out_file'] = args['out_path']
         args['software'] = 'mplayer'
         vid_properties = VideoParameters(args)
-        success, fail = get.get_single_vid(vid_properties)
+        get = GetStats()
+
+        ret = get.get_single_vid(vid_properties)
+    return ret
 
 if __name__ == "__main__":
     handle_direct_call()

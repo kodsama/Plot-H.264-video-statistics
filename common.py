@@ -3,54 +3,65 @@
 """
 Functions used by other parts of the project
 """
-import os
+from os import path, walk
+from glob import glob
+from time import ctime
 
-class OsRelated:
+def list_files_in_dir(root_path, filetypes):
     """
-    Contains definitions related to filesystem and os
+    List files in directory and subdirectory of path and return them as list
+    root_path is a string of the path to walk into
+    filetypes is a list of the files filetypes (without dot)
     """
-    def list_files_in_dir(root_path, filetypes):
-        """
-        List files in directory and subdirectory of path and return them as list
-        root_path is a string of the path to walk into
-        filetypes is a list of the files filetypes (without dot)
-        """
-        #Do some check on arguments
-        if (root_path is None or
-            filetypes is None or
-            not os.path.isdir(root_path) or
-            not isinstance(filetypes, (list, tuple))
-            ):
-            print "ERROR: Arguments provided don't seem coherent"
-            return -1
+    #Do some check on arguments
+    if (root_path is None or
+        filetypes is None or
+        not path.isdir(root_path) or
+        not isinstance(filetypes, (list, tuple))
+        ):
+        print "ERROR: Arguments provided don't seem coherent"
+        return -1
+    #format strings
+    filetypes = [i if not i.startswith('.') else i[1:] for i in filetypes]
 
-        #format strings
-        filetypes = [i if not i.startswith('.') else i[1:] for i in filetypes]
+    total_list = []
+    for path, subdirs, files in walk(root_path, topdown=True):
+        for name in files:
+            if path.splitext(name)[1][1:] in filetypes:
+                total_list.append(path.join(path, name))
+    return total_list
 
-        total_list = []
-        for path, subdirs, files in os.walk(root_path, topdown=True):
-            for name in files:
-                if os.path.splitext(name)[1][1:] in filetypes:
-                    total_list.append(os.path.join(path, name))
-        return total_list
-
-class StringRelated:
+def newest_file_in_path(root_path, file_reg):
     """
-    Contains string related definitions
+    Returns the path of the newest version of a file in root_path
+    The file is searched using the file_reg regular expression
     """
-    def true_or_flase(arg):
-        """
-        Converts string into boolean
-        """
-        #Do some check on arguments
-        if arg is not str:
-            print "ERROR: true_or_flase : unexpected data type"
-            return -1
-        value = str(arg).upper()
-        if value == 'FALSE'[:len(value)]:
-            return False
+    got_file = None
+    for fname in glob(path.join(root_path, file_reg)):
+        if got_file is None:
+            got_file = path.join(root_path, fname)
         else:
-            return True
+            dup_file = path.join(root_path, fname)
+            time_file = ctime(path.getmtime(dup_file))
+            time_vstat = ctime(path.getmtime(got_file))
+            if time_file > time_vstat:
+                #Replace old file by newest
+                got_file = path.join(root_path, fname)
+    return got_file
+
+def true_or_flase(arg):
+    """
+    Converts string into boolean
+    """
+    #Do some check on arguments
+    if arg is not str:
+        print "ERROR: true_or_flase : unexpected data type"
+        return -1
+    value = str(arg).upper()
+    if value == 'FALSE'[:len(value)]:
+        return False
+    else:
+        return True
 
 if __name__ == "__main__":
     print "This part is not meant to be called directly"

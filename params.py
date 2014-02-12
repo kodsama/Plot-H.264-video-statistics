@@ -3,9 +3,9 @@
 """
 Functions parameter object
 """
-import os
+from os import path, mkdir
 
-class VideoParameters:
+class VideoParameters(object):
     """
     Contains parameters for different functions
     Checks if they seem valid before changing them
@@ -16,10 +16,10 @@ class VideoParameters:
         """
         Initialize the parameters and fills it in
         """
-        self.in_file = None
-        self.out_file = None
-        self.stat_file = None
-        self.software = None
+        self.in_file = None     #Video file to play
+        self.out_file = None    #Output files path & name related to video
+        self.stat_file = None   #Video stat file
+        self.software = None    #Software/path to call
         self.framerate = None
         self.display = False
         self.save = False
@@ -83,10 +83,10 @@ class VideoParameters:
             self.in_file = None
             return -1
 
-        if not os.path.isfile(os.path.abspath(string)):
+        if not path.isfile(path.abspath(string)):
             print "Error: input file doesn't exist !"
         else:
-            self.in_file = os.path.abspath(string)
+            self.in_file = path.abspath(string)
         return 0
 
     def set_out_file(self, string):
@@ -100,14 +100,14 @@ class VideoParameters:
             self.out_file = None
             return -1
 
-        if os.path.isfile(os.path.abspath(string)):
-            self.out_file = os.path.abspath(string)
-        elif os.path.splitext(string)[1] == "":
+        if path.isfile(path.abspath(string)):
+            self.out_file = path.abspath(string)
+        elif path.splitext(string)[1] == "":
             if self.in_file is not None:
-                if not os.path.isdir(string):
+                if not path.isdir(string):
                     if self.create_out_dir:
                         try:
-                            os.mkdir(string)
+                            mkdir(string)
                         except OSError:
                             print "Error while creating the output folder"
                             self.out_file = None
@@ -116,9 +116,9 @@ class VideoParameters:
                         print "Folder doesn't exist and can't be created"
                         self.out_file = None
                         return -1
-                no_ext_file = os.path.splitext(self.in_file)[0]
-                self.out_file = os.path.join(string,
-                                             os.path.split(no_ext_file)[1])
+                no_ext_file = path.splitext(self.in_file)[0]
+                self.out_file = path.join(string,
+                                             path.split(no_ext_file)[1])
             else :
                 print "Can't set the output_path, need input file"
         return 0
@@ -134,8 +134,8 @@ class VideoParameters:
             self.stat_file = None
             return -1
 
-        if os.path.isfile(os.path.abspath(string)):
-            self.stat_file = os.path.abspath(string)
+        if path.isfile(path.abspath(string)):
+            self.stat_file = path.abspath(string)
         else :
             print "It seems that the stat file doesn't exist"
             return -1
