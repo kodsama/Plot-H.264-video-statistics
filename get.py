@@ -9,7 +9,7 @@ from subprocess import Popen
 from time import sleep
 from plot import PlotStats
 from common import list_files_in_dir, newest_file_in_path
-from params import VideoParameters
+from params import VideoParameters, FolderOfVideos
 
 class GetStats(object):
     """
@@ -21,7 +21,20 @@ class GetStats(object):
         """
         return
 
-    def get_multiple_vid(self):
+
+    def get_vid(self, par):
+        """
+        Detects if it is a folder or file and get stats
+        """
+        if isinstance(par, FolderOfVideos):
+            self.get_multiple_vid(par)
+        elif isinstance(par, VideoParameters):
+            self.get_single_vid(par)
+        else:
+            print "Object type not handled"
+            return -1
+
+    def get_multiple_vid(self, par):
         #TODO
         return 0
         ##If in_path is a directory: list files in folder
@@ -56,6 +69,7 @@ class GetStats(object):
                         #vstat_file = path.join(in_path, fname)
                     #else:
                         #print "First file found is the most up to date"
+
 
     def get_single_vid(self, par):
         """
@@ -96,6 +110,7 @@ class GetStats(object):
             rename(vstat_file, par.stat_file)
             plot.plot_single_vid_stats(par)
         return result
+
 
 class Wrapper(object):
     """

@@ -43,6 +43,7 @@ class VideoParameters(object):
             except KeyError:
                 pass
 
+
     def check_if_good_to_get(self):
         """
         Check that every needed parameter is set for getting video stats
@@ -58,6 +59,7 @@ class VideoParameters(object):
             self.good_to_get = True
         return 0
 
+
     def check_if_good_to_plot(self):
         """
         Check that every needed parameter is set to plot graphs from stats
@@ -71,6 +73,7 @@ class VideoParameters(object):
         else:
             self.good_to_plot = True
         return 0
+
 
     def set_in_file(self, string):
         """
@@ -88,6 +91,7 @@ class VideoParameters(object):
         else:
             self.in_file = path.abspath(string)
         return 0
+
 
     def set_out_file(self, string):
         """
@@ -123,6 +127,7 @@ class VideoParameters(object):
                 print "Can't set the output_path, need input file"
         return 0
 
+
     def set_stat_file(self, string):
         """
         Check and set the output file path
@@ -141,6 +146,7 @@ class VideoParameters(object):
             return -1
         return 0
 
+
     def set_software(self, string):
         """
         Check and set the software command or path
@@ -153,6 +159,7 @@ class VideoParameters(object):
             return -1
         self.software = string
         return 0
+
 
     def set_framerate(self, value):
         """
@@ -171,6 +178,7 @@ class VideoParameters(object):
         self.framerate = value
         return 0
 
+
     def set_display(self, boolean):
         """
         Check and set the display parameter
@@ -183,6 +191,7 @@ class VideoParameters(object):
         else:
             self.display = boolean
         return 0
+
 
     def set_save(self, boolean):
         """
@@ -197,6 +206,7 @@ class VideoParameters(object):
             self.save = boolean
         return 0
 
+
     def set_create_out_dir(self, boolean):
         """
         Check and set the save parameter
@@ -209,6 +219,89 @@ class VideoParameters(object):
         else:
             self.create_out_dir = boolean
         return 0
+
+
+class FolderOfVideos(VideoParameters):
+    """
+    Contains parameters for videos in a folder
+    Inherit from VideoParameters
+    """
+
+    def __init__(self, *args):
+        """
+        Initialize the parameters and fills it in
+        """
+        self.in_path = None     #Video file to play
+        self.out_path = None    #Output files path & name related to video
+        self.software = None    #Software/path to call
+        self.framerate = None
+        self.display = False
+        self.save = False
+        self.create_out_dir = True
+        self.extensions = None
+
+        self.map = {
+            'in_path': self.set_in_path,
+            'out_path' : self.set_out_path,
+            }
+
+        for key, value in sorted(args[0].iteritems()):
+            try:
+                self.map[key](value)
+            except KeyError:
+                pass
+
+
+    def set_in_path(self, string):
+        """
+        Check and set the file path parameter
+        """
+        try:
+            string = str(string)
+        except ValueError:
+            print "the path provided is not a string"
+            self.in_path = None
+            return -1
+
+        if not path.isdir(path.abspath(string)):
+            print "Error: input path doesn't exist !"
+        else:
+            self.in_path = path.abspath(string)
+        return 0
+
+
+    def set_out_path(self, string):
+        """
+        Check and set the output file path
+        """
+        try:
+            string = str(string)
+        except ValueError:
+            print "the path provided is not a string"
+            self.out_path = None
+            return -1
+
+        if path.isdir(path.abspath(string)):
+            self.out_path = path.abspath(string)
+        elif not path.exists(string):
+            if self.create_out_dir:
+                try:
+                    mkdir(string)
+                except OSError:
+                    print "Error while creating the output folder"
+                    self.out_path = None
+                    return -1
+            else:
+                print "Folder doesn't exist and can't be created"
+                self.out_file = None
+                return -1
+            self.out_path = path.abspath(string)
+        else:
+            print "The output path provided is not a folder"
+            self.out_file = None
+            return -1
+        return 0
+
 
 if __name__ == "__main__":
     print "This part is not meant to be called directly"

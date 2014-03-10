@@ -206,6 +206,7 @@ class PlotStats(object):
         #Plot QP values
         plot_qp = plt.subplot2grid((4, 2), (3, 1))
         plot_qp.plot(x_val, qp, 'm-')
+        plot_qp.grid()
         plot_qp.set_ylim([qp_min-1, qp_max+1])
         plot_qp.set_title('QP values')
         plot_qp.set_xlabel('Frame number')
@@ -223,6 +224,7 @@ class PlotStats(object):
         else:
             plot_mplay_br.set_ylim([mplay_bitrate_min, mplay_bitrate_max])
         plot_mplay_br.plot(x_val, mplay_br, 'r-')
+        plot_mplay_br.grid()
         #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br>=maxi,
                                 #facecolor='red', interpolate=True, alpha=0.25)
         #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br<maxi,
@@ -240,6 +242,7 @@ class PlotStats(object):
         plot_size = plt.subplot2grid((4, 2), (3, 0))
         #plot_size.set_ylim([size_min, size_max])
         plot_size.plot(x_val, size, 'b-')
+        plot_size.grid()
         plot_size.fill_between(x_val, size, facecolor='b', alpha=0.5)
         plot_size.set_title('Size of frames')
         plot_size.set_xlabel('Frame number')
@@ -253,6 +256,7 @@ class PlotStats(object):
         #else:
             #plot_ave_br.set_ylim([ave_bitrate_min, ave_bitrate_max])
         plot_ave_br.plot(x_val, ave_br, 'y-')
+        plot_ave_br.grid()
         plot_ave_br.fill_between(x_val, ave_br, facecolor='y', alpha=0.5)
         plot_ave_br.set_title('Average bitrate (from mplayer)')
         plot_ave_br.set_xlabel('Frame number')
@@ -266,6 +270,7 @@ class PlotStats(object):
         else:
             plot_br.set_ylim([br_min, br_max])
         plot_br.plot(x_val, instant_bitrate, 'r-')
+        plot_br.grid()
         #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate>=maxi,
                             #facecolor='red', interpolate=True, alpha=0.25)
         #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate<maxi,

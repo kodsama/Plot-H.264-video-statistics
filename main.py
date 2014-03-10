@@ -6,7 +6,7 @@ Gets data from a video (most likely H.264 stream) using mplayer and plots it
 import argparse
 from os import path
 from get import GetStats
-from params import VideoParameters
+from params import VideoParameters, FolderOfVideos
 
 def handle_direct_call():
     """
@@ -14,6 +14,7 @@ def handle_direct_call():
     """
     arg_dict = parse_arguments()
     video_stat_plot(arg_dict)
+
 
 def parse_arguments():
     """
@@ -35,10 +36,10 @@ def parse_arguments():
                         default=25, help='framerate of the input video')
     parser.add_argument('-d', '--display', action='store_true', required=False,
                         dest='display', default=False,
-                        help='display graphs (default: % (default)s)')
+                        help='display graphs')
     parser.add_argument('-s', '--save', action='store_true', required=False,
                         dest='save', default=False,
-                        help='save graphs (default: % (default)s)')
+                        help='save graphs')
 
     args = vars(parser.parse_args())
 
@@ -51,6 +52,7 @@ def parse_arguments():
         return -1
     return args
 
+
 def video_stat_plot(args):
     """
     Calls the functions for plotting the video statistics
@@ -60,10 +62,14 @@ def video_stat_plot(args):
         args['out_file'] = args['out_path']
         args['software'] = 'mplayer'
         vid_properties = VideoParameters(args)
-        get = GetStats()
+    elif path.isfolder(args['in_path']):
+        args['software'] = 'mplayer'
+        vid_properties = FolderOfVideos(args)
 
-        ret = get.get_single_vid(vid_properties)
+    get = GetStats()
+    ret = get.get_vid(vid_properties)
     return ret
+
 
 if __name__ == "__main__":
     handle_direct_call()
