@@ -332,22 +332,23 @@ class PlotStats(object):
         except TypeError:
             pass
 
-    def plot_multiple_vid_stats(self):
+    def plot_multiple_vid_stats(self, par):
         """
         Plot every scenarios
         """
-        #TODO
-        return 0
-
-        ##Get every csv files in directory
-        #files = list_files_in_dir(in_path, ("log",))
-        #print files
-        #for f in files:
-            #fullpath = path.join(in_path, f)
-            #if plot_vid_data(fullpath, out_path, framerate, display, save) < 0:
-                #return -1
-
-        #return 0
+        #Get every stat files in directory
+        if par.out_path is None:
+            out_dir = par.out_path
+        else:
+            out_dir = path.dirname(path.realpath(__file__))
+        files = list_files_in_dir(out_dir, ("stats",))
+        print "Found %d file(s) to plot." % len(files)
+        errors = 0
+        for f in files:
+            fullpath = path.join(par.in_path, f)
+            if self.plot_single_vid_stats(par) < 0:
+                errors += 1
+        return errors
 
 if __name__ == "__main__":
     print "This part is not meant to be called directly"

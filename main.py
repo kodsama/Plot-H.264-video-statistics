@@ -30,7 +30,7 @@ def parse_arguments():
                         default="~/", help='path to videos directory')
     parser.add_argument('-e', '--ext', dest='extensions',
                         type=str, required=False,
-                        default="mp4 h264 mkv m4v", nargs='+',
+                        default=None, nargs='+',
                         help='extensions of files separated by spaces')
     parser.add_argument('-o', '--out', dest='out_path',
                         type=str, required=False,
@@ -54,6 +54,9 @@ def parse_arguments():
     if args['save'] and args['out_path'] == None:
         print "Please specify a output path"
         return -1
+    if path.isdir(args['in_path']) and args['extensions'] == None:
+        print "Please specify video file(s) extension(s)"
+        return -1
     return args
 
 
@@ -76,8 +79,10 @@ def video_stat_plot(args):
     get = GetStats()
     plot = PlotStats()
 
-    get.get_vid(vid_properties)
-    plot.plot_vid_stats(vid_properties)
+    ret = get.get_vid(vid_properties)
+    print "Error encountered with %d files" % ret
+    ret = plot.plot_vid_stats(vid_properties)
+    print "Error encountered with %d files" % ret
     #If we don't want to save, remove file
     if args['out_path'] is None:
         delete_files_in_dir(path.dirname(path.realpath(__file__)),

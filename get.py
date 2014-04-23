@@ -35,40 +35,17 @@ class GetStats(object):
             return -1
 
     def get_multiple_vid(self, par):
-        #TODO
-        return 0
-        ##If in_path is a directory: list files in folder
-        #print "================================"
-        #if path.isdir(in_path):
-            #print "Processing folder"
-            #in_path_list = OsRelated.list_files_in_dir(in_path, extensions)
-            #if not isinstance(extensions, (list, tuple)): #received a int =error
-                #return -1
-        #print "Found %d file(s) to process." % len(in_path_list)
-        #for files in in_path_list:
-            ##Process files in folder
-            #filename = path.split(files)[1]
-            #print "Processing %s" % filename
-            #vstat_file = None
-            #if handle_mplayer(files, out_path, framerate) < 0: #mplayer crashed
-                #print "Displayed data will be incomplete"
-                #self.count_failed += 1
-            #else:
-                #self.count_success += 1
-            ##Search vstat file of the video
-            #for fname in glob.glob(path.join(out_path, 'vstats*')):
-                #if vstat_file is None:
-                    #vstat_file = path.join(in_path, fname)
-                #else:
-                    #print "ERROR: more than one vstat files are present !"
-                    #dup_file = path.join(in_path, fname)
-                    #time_file = time.ctime(path.getmtime(dup_file))
-                    #time_vstat = time.ctime(path.getmtime(vstat_file))
-                    #if time_file > time_vstat:
-                        #print "Replacing previous by newest"
-                        #vstat_file = path.join(in_path, fname)
-                    #else:
-                        #print "First file found is the most up to date"
+        in_path_list = list_files_in_dir(par.in_path, par.extensions)
+        print "Found %d file(s) to get." % len(in_path_list)
+        errors = 0
+        for files in in_path_list:
+            #Process files in folder
+            filename = path.split(files)[1]
+            print "Processing %s" % filename
+            par.in_file = files
+            if self.get_single_vid(par) < 0:
+                errors += 1;
+        return errors
 
 
     def get_single_vid(self, par):
@@ -76,11 +53,7 @@ class GetStats(object):
         Plays the video pointed to in par, plays it an returns path to stat file
         """
         #Check that we are good to go
-        try:
-            par.check_if_good_to_get()
-        except:
-            print "Error checking if good to get, is object VideoParameters ?"
-            return -1
+        par.check_if_good_to_get()
         if not par.good_to_get:
             print "Missing parameters to fetch video"
             return -1

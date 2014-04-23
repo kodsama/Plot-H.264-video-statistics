@@ -238,16 +238,29 @@ class FolderOfVideos(VideoParameters):
         """
         self.in_path = None     #Video file to play
         self.out_path = None    #Output files path & name related to video
+        self.extensions = None
+        self.in_file = None     #Video file to play
+        self.out_file = None    #Output files path & name related to video
+        self.stat_file = None   #Video stat file
         self.software = None    #Software/path to call
         self.framerate = None
         self.display = False
         self.save = False
         self.create_out_dir = True
-        self.extensions = None
+        self.good_to_get = False
+        self.good_to_plot = False
 
         self.map = {
             'in_path': self.set_in_path,
             'out_path' : self.set_out_path,
+            'extensions' : self.set_extensions,
+            'in_file': self.set_in_file,
+            'out_file' : self.set_out_file,
+            'stat_file' : self.set_stat_file,
+            'software' : self.set_software,
+            'framerate' : self.set_framerate,
+            'display' : self.set_display,
+            'save' : self.set_save
             }
 
         for key, value in sorted(args[0].iteritems()):
@@ -307,6 +320,10 @@ class FolderOfVideos(VideoParameters):
             return -1
         return 0
 
+    def set_extensions (self, ext_list):
+        if isinstance(ext_list, (list, tuple)):
+            self.extensions = ext_list
+        return 0
 
 if __name__ == "__main__":
     print "This part is not meant to be called directly"
