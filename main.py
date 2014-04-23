@@ -4,15 +4,19 @@
 Gets data from a video (most likely H.264 stream) using mplayer and plots it
 """
 import argparse
-from os import path
+from os import path, remove
 from get import GetStats
+from plot import PlotStats
 from params import VideoParameters, FolderOfVideos
+from common import delete_files_in_dir
 
 def handle_direct_call():
     """
     Handles function calls from shell
     """
     arg_dict = parse_arguments()
+    if not isinstance(arg_dict, dict):
+        return -1
     video_stat_plot(arg_dict)
 
 
@@ -25,7 +29,7 @@ def parse_arguments():
                         type=str, required=True,
                         default="~/", help='path to videos directory')
     parser.add_argument('-e', '--ext', dest='extensions',
-                        type=str, required=True,
+                        type=str, required=False,
                         default="mp4 h264 mkv m4v", nargs='+',
                         help='extensions of files separated by spaces')
     parser.add_argument('-o', '--out', dest='out_path',
@@ -45,7 +49,7 @@ def parse_arguments():
 
     #Check arguments
     if not args['display'] and not args['save']:
-        print "You must at least choose one option"
+        print "You must at least choose one option: display and/or save"
         return -1
     if args['save'] and args['out_path'] == None:
         print "Please specify a output path"
@@ -62,13 +66,24 @@ def video_stat_plot(args):
         args['out_file'] = args['out_path']
         args['software'] = 'mplayer'
         vid_properties = VideoParameters(args)
-    elif path.isfolder(args['in_path']):
+    elif path.isdir(args['in_path']):
         args['software'] = 'mplayer'
         vid_properties = FolderOfVideos(args)
+    else:
+        print "Path/File doesn't exist !"
+        return -1
 
     get = GetStats()
-    ret = get.get_vid(vid_properties)
-    return ret
+    plot = PlotStats()
+
+    get.get_vid(vid_properties)
+    plot.plot_vid_stats(vid_properties)
+    #If we don't want to save, remove file
+    if args['out_path'] is None:
+        delete_files_in_dir(path.dirname(path.realpath(__file__)),
+                            ("stats", "log"))
+    return
+
 
 
 if __name__ == "__main__":

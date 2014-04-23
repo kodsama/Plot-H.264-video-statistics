@@ -9,6 +9,7 @@ from matplotlib import pyplot as plt
 from matplotlib import mlab as mlab
 from matplotlib import cbook as cbook
 from common import list_files_in_dir
+from params import VideoParameters, FolderOfVideos
 
 class PlotStats(object):
     """
@@ -21,6 +22,18 @@ class PlotStats(object):
         """
         self.fig = None
         self.plot_text = None
+
+    def plot_vid_stats(self, par):
+        """
+        Detects if it is a folder or file and plot stats
+        """
+        if isinstance(par, FolderOfVideos):
+            self.plot_multiple_vid_stats(par)
+        elif isinstance(par, VideoParameters):
+            self.plot_single_vid_stats(par)
+        else:
+            print "Object type not handled"
+            return -1
 
     def plot_single_vid_stats(self, par):
         """

@@ -3,7 +3,7 @@
 """
 Functions used by other parts of the project
 """
-from os import path, walk
+from os import path, walk, remove
 from glob import glob
 from time import ctime
 
@@ -25,11 +25,27 @@ def list_files_in_dir(root_path, filetypes):
     filetypes = [i if not i.startswith('.') else i[1:] for i in filetypes]
 
     total_list = []
-    for path, subdirs, files in walk(root_path, topdown=True):
+    for path_found, subdirs, files in walk(root_path, topdown=True):
         for name in files:
             if path.splitext(name)[1][1:] in filetypes:
-                total_list.append(path.join(path, name))
+                total_list.append(path.join(path_found, name))
     return total_list
+
+def delete_files_in_dir(root_path, filetypes):
+    """
+    Delete every files with the extension listed in ext from path
+    root_path is a string of the path to walk into
+    filetypes is a list of the files filetypes (without dot)
+    """
+    #Get every csv files in directory
+    files = list_files_in_dir(root_path, filetypes)
+    for f in files:
+        fullpath = path.join(root_path, f)
+        try:
+            remove(fullpath)
+        except OSError:
+            pass
+    return
 
 def newest_file_in_path(root_path, file_reg):
     """

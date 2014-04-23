@@ -90,7 +90,10 @@ class GetStats(object):
         plot = PlotStats()
 
         #Rebase script to out_path (to save the vstat files in correct location)
-        out_dir = path.split(par.out_file)[0]
+        if par.out_file is not None:
+            out_dir = path.split(par.out_file)[0]
+        else:
+            out_dir = path.dirname(path.realpath(__file__))
         chdir(out_dir)
 
         if wrap.handle_mplayer(par.in_file, out_dir, par.framerate) < 0:
@@ -105,10 +108,13 @@ class GetStats(object):
 
         if vstat_file is None:
             print "ERROR: Can't find vstat file"
-        else:
+            return result
+        if par.out_file is not None:
             par.stat_file = par.out_file + ".stats"
-            rename(vstat_file, par.stat_file)
-            plot.plot_single_vid_stats(par)
+        else:
+            par.stat_file = path.join(out_dir,path.split(path.splitext(par.in_file)[0])[1])
+            par.stat_file += ".stats"
+        rename(vstat_file, par.stat_file)
         return result
 
 
@@ -126,7 +132,7 @@ class Wrapper(object):
             or not isinstance(fps, int)):
             print "One of the parameter is incorrect !"
             return -1
-        if not path.isfile(in_file) or not path.isdir(out_path):
+        if not path.isfile(in_file):
             print "in_file and/or out_path doesn't exist"
             return -1
         if fps < 1 or fps > 240:

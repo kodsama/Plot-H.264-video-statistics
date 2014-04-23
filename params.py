@@ -50,8 +50,10 @@ class VideoParameters(object):
         Parameters must be set through the class functions to ensure
         that they are the correct type
         """
-        if (self.in_file is None or self.out_file is None or
-            self.software is None or self.framerate is None):
+        if (self.in_file is None or
+            (self.out_file is None and self.save == True) or
+            self.software is None or
+            self.framerate is None):
             self.good_to_get = False
         elif self.display == False and self.save == False:
             self.good_to_get = False
@@ -103,8 +105,9 @@ class VideoParameters(object):
             print "the path provided is not a string"
             self.out_file = None
             return -1
-
-        if path.isfile(path.abspath(string)):
+        if string is None or "None" in string:
+            self.out_file = None
+        elif path.isfile(path.abspath(string)):
             self.out_file = path.abspath(string)
         elif path.splitext(string)[1] == "":
             if self.in_file is not None:
@@ -125,6 +128,8 @@ class VideoParameters(object):
                                              path.split(no_ext_file)[1])
             else :
                 print "Can't set the output_path, need input file"
+        else:
+            print "Shoudn't be here"
         return 0
 
 
