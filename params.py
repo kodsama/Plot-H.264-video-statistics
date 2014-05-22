@@ -85,6 +85,11 @@ class VideoParameters(object):
         """
         Check and set the file path parameter
         """
+        #Reset variables as we changed the input file
+        self.good_to_get = False
+        self.good_to_plot = False
+        self.out_file = None
+
         try:
             string = str(string)
         except ValueError:
@@ -103,6 +108,9 @@ class VideoParameters(object):
         """
         Check and set the output file path
         """
+        self.good_to_get = False
+        self.good_to_plot = False
+
         try:
             string = str(string)
         except ValueError:

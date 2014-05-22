@@ -44,7 +44,7 @@ class GetStats(object):
             #Process files in folder
             filename = path.split(files)[1]
             print "Processing %s" % filename
-            par.in_file = files
+            par.set_in_file(files)
             if self.get_single_vid(par) < 0:
                 errors += 1;
         return errors
@@ -66,7 +66,13 @@ class GetStats(object):
 
         #Rebase script to out_path (to save the vstat files in correct location)
         if par.out_file is not None:
-            out_dir = path.split(par.out_file)[0]
+            if path.isfile(par.out_file):
+                out_dir = path.split(par.out_file)[0]
+            elif path.isdir(par.out_file):
+                out_dir = par.out_file
+            else:
+                print "Neither a file, Nor a folder ?"
+                return -1
         else:
             out_dir = path.dirname(path.realpath(__file__))
         chdir(out_dir)
