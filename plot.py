@@ -4,7 +4,7 @@
 Python script that plots video data from mplayer
 """
 from os import path, makedirs
-from numpy import array
+from numpy import array, mean
 from matplotlib import pyplot as plt
 from matplotlib import mlab as mlab
 from matplotlib import cbook as cbook
@@ -27,13 +27,15 @@ class PlotStats(object):
         """
         Detects if it is a folder or file and plot stats
         """
+        ret = -1
         if isinstance(par, FolderOfVideos):
-            self.plot_multiple_vid_stats(par)
+            ret = self.plot_multiple_vid_stats(par)
         elif isinstance(par, VideoParameters):
-            self.plot_single_vid_stats(par)
+            ret = self.plot_single_vid_stats(par)
         else:
             print "Object type not handled"
             return -1
+        return ret
 
     def plot_single_vid_stats(self, par):
         """
@@ -84,10 +86,6 @@ class PlotStats(object):
         ave_br = []
         fr_type = []
 
-        #Set calculation parameters
-        maxi = 50000.0
-        gop = 30
-
         #Set graph margins
         qp_min = 51
         qp_max = 0
@@ -130,7 +128,7 @@ class PlotStats(object):
                     mplay_bitrate_min = current_mplay_br
                 if current_mplay_br > mplay_bitrate_max:
                     mplay_bitrate_max = current_mplay_br
-                if current_mplay_br > maxi:
+                if current_mplay_br > par.bitrate_target:
                     mplay_fr_above_maxi += 1
                 #Average bitrate
                 current_ave_br = float(line[ave_bitrate][:-7])
@@ -139,7 +137,7 @@ class PlotStats(object):
                     ave_bitrate_min = current_ave_br
                 if current_ave_br > ave_bitrate_max:
                     ave_bitrate_max = current_ave_br
-                if current_ave_br > maxi:
+                if current_ave_br > par.bitrate_target:
                     ave_fr_above_maxi += 1
                 #Frame type
                 if line[frame_type] == 'I':
@@ -166,8 +164,8 @@ class PlotStats(object):
         #
         test_str = []
         test_str.append("Video: %s" % filename)
-        test_str.append("                     maximum bitrate:%s" % maxi)
-        test_str.append("                     gop:%s" % gop)
+        test_str.append("                     maximum bitrate:%s" % par.bitrate_target)
+        test_str.append("                     gop:%s" % par.gop_size)
         test_str.append("                     framerate:%s" % par.framerate)
         test_str = ''.join(test_str)
 
@@ -175,8 +173,8 @@ class PlotStats(object):
         #Create instant bitrate data
         #
         x_val = range(1, frames)
-        targ = maxi*0.95
-        maxrate = [maxi for fr in x_val]
+        targ = par.bitrate_target*0.95
+        maxrate = [par.bitrate_target for fr in x_val]
         targrate = [targ for fr in x_val]
         instant_bitrate = [0 for fr in x_val]
         br_max = 0
@@ -196,7 +194,7 @@ class PlotStats(object):
                     instant_bitrate[fr] += size[fr-prev]
                 instant_bitrate[fr] *= goback*8
                 instant_bitrate[fr] /= goback*1024
-                if instant_bitrate[fr] > maxi:
+                if instant_bitrate[fr] > par.bitrate_target:
                     br_fr_above_maxi += 1
                 if instant_bitrate[fr] > br_max:
                     br_max = instant_bitrate[fr]
@@ -204,11 +202,11 @@ class PlotStats(object):
                     br_min = instant_bitrate[fr]
 
         instant_bitrate = array(instant_bitrate)
-        br_over_pcent = (br_max - maxi)*100/maxi
+        br_over_pcent = (br_max - par.bitrate_target)*100/par.bitrate_target
         br_over_num = br_fr_above_maxi*100/frames
-        mplay_over_pcent = (mplay_bitrate_max - maxi)*100/maxi
+        mplay_over_pcent = (mplay_bitrate_max - par.bitrate_target)*100/par.bitrate_target
         mplay_over_num = mplay_fr_above_maxi*100/frames
-        ave_over_pcent = (ave_bitrate_max - maxi)*100/maxi
+        ave_over_pcent = (ave_bitrate_max - par.bitrate_target)*100/par.bitrate_target
         ave_over_num = ave_fr_above_maxi*100/frames
         #
         #Plot graphs
@@ -231,16 +229,16 @@ class PlotStats(object):
 
         #Plot mplayer provided bitrate
         plot_mplay_br = plt.subplot2grid((4, 2), (1, 0), colspan=2, rowspan=1)
-        if mplay_bitrate_max > targ:
+        if mplay_bitrate_max > par.bitrate_target:
             plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
             plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
         else:
             plot_mplay_br.set_ylim([mplay_bitrate_min, mplay_bitrate_max])
         plot_mplay_br.plot(x_val, mplay_br, 'r-')
         plot_mplay_br.grid()
-        #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br>=maxi,
+        #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br>=par.bitrate_target,
                                 #facecolor='red', interpolate=True, alpha=0.25)
-        #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br<maxi,
+        #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br<par.bitrate_target,
                                 #facecolor='green', alpha=0.2)
         ymin, ymax = plot_mplay_br.get_ylim()
         plot_mplay_br.set_title('Instant bitrate (from mplayer)')
@@ -263,11 +261,12 @@ class PlotStats(object):
 
         #Plot Mplayer average bitrate
         plot_ave_br = plt.subplot2grid((4, 2), (2, 0), colspan=2, rowspan=1)
-        if ave_bitrate_max > targ:
-            plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
-            plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
-        #else:
-            #plot_ave_br.set_ylim([ave_bitrate_min, ave_bitrate_max])
+        high_val = mean(ave_br) + 0.1 * mean(ave_br)
+        plot_ave_br.plot(x_val, maxrate, 'k-', alpha=0.6)
+        plot_ave_br.plot(x_val, targrate, 'm--', alpha=0.5)
+        if ave_bitrate_max < par.bitrate_target:
+            high_val = par.bitrate_target
+        plot_ave_br.set_ylim([ave_bitrate_min, high_val])
         plot_ave_br.plot(x_val, ave_br, 'y-')
         plot_ave_br.grid()
         plot_ave_br.fill_between(x_val, ave_br, facecolor='y', alpha=0.5)
@@ -277,22 +276,22 @@ class PlotStats(object):
 
         #Plot Bitrate frames
         plot_br = plt.subplot2grid((4, 2), (0, 0), colspan=2, rowspan=1)
-        if br_max > targ:
-            plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
-            plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
+        if br_max > par.bitrate_target:
+            plot_br.plot(x_val, maxrate, 'k-', alpha=0.6)
+            plot_br.plot(x_val, targrate, 'm--', alpha=0.5)
         else:
             plot_br.set_ylim([br_min, br_max])
         plot_br.plot(x_val, instant_bitrate, 'r-')
         plot_br.grid()
-        #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate>=maxi,
+        #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate>=par.bitrate_target,
                             #facecolor='red', interpolate=True, alpha=0.25)
-        #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate<maxi,
+        #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate<par.bitrate_target,
                             #facecolor='green', alpha=0.2)
         ymin, ymax = plot_br.get_ylim()
         plot_br.set_title('Instant bitrate (calculated from image sizes)')
         plot_br.set_xlabel('Frame number')
         plot_br.set_ylabel('Bit rate (kbps)')
-        br_over_pcent = (br_max - maxi)*100/maxi
+        br_over_pcent = (br_max - par.bitrate_target)*100/par.bitrate_target
         br_over_num = br_fr_above_maxi*100/frames
         plot_br.text(1.0, 1.01,
             ('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (br_max, br_over_pcent, br_fr_above_maxi, br_over_num)),

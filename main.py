@@ -44,6 +44,12 @@ def parse_arguments():
     parser.add_argument('-s', '--save', action='store_true', required=False,
                         dest='save', default=False,
                         help='save graphs')
+    parser.add_argument('-m', '--bitrate_target', dest='bitrate_target',
+                        type=int, required=False,
+                        default=50000, help='target bitrate (kbps) of video')
+    parser.add_argument('-g', '--gop_size', dest='gop_size',
+                        type=int, required=False,
+                        default=30, help='Group of Pictures size in video')
 
     args = vars(parser.parse_args())
 
@@ -80,8 +86,12 @@ def video_stat_plot(args):
     plot = PlotStats()
 
     ret = get.get_vid(vid_properties)
+    if ret is None:
+        ret = 999
     print "Error encountered with %d files" % ret
     ret = plot.plot_vid_stats(vid_properties)
+    if ret is None:
+        ret = 999
     print "Error encountered with %d files" % ret
     #If we don't want to save, remove file
     if args['out_path'] is None:

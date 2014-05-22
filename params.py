@@ -26,6 +26,8 @@ class VideoParameters(object):
         self.create_out_dir = True
         self.good_to_get = False
         self.good_to_plot = False
+        self.bitrate_target = 50000
+        self.gop_size = 30
 
         self.map = {
             'in_file': self.set_in_file,
@@ -34,7 +36,9 @@ class VideoParameters(object):
             'software' : self.set_software,
             'framerate' : self.set_framerate,
             'display' : self.set_display,
-            'save' : self.set_save
+            'save' : self.set_save,
+            'gop_size' : self.set_gop,
+            'bitrate_target' : self.set_bitrate_target
             }
 
         for key, value in sorted(args[0].iteritems()):
@@ -105,9 +109,13 @@ class VideoParameters(object):
             print "the path provided is not a string"
             self.out_file = None
             return -1
+
         if string is None or "None" in string:
-            self.out_file = None
-        elif path.isfile(path.abspath(string)):
+            if self.save is False:
+                self.out_file = None
+                return 0
+        print path.splitext(string)[1]
+        if path.isfile(path.abspath(string)):
             self.out_file = path.abspath(string)
         elif path.splitext(string)[1] == "":
             if self.in_file is not None:
@@ -225,6 +233,40 @@ class VideoParameters(object):
             self.create_out_dir = boolean
         return 0
 
+    def set_gop(self, value):
+        """
+        Check and set the save parameter
+        """
+        try:
+            value = int(value)
+        except ValueError:
+            print "It seems that the gop size is not an int"
+            self.gop_size = 0
+            return -1
+        if not 1 < value < 99999:
+            print "gop size provided is not realistic"
+            self.gop_size = 0
+            return -1
+        self.gop_size = value
+        return 0
+
+    def set_bitrate_target(self, value):
+        """
+        Check and set the save parameter
+        """
+        try:
+            value = int(value)
+        except ValueError:
+            print "It seems that the bitrate target is not an int"
+            self.bitrate_target = 50000
+            return -1
+        if not 1 < value < 9999999:
+            print "Bitrate target provided is not realistic"
+            self.bitrate_target = 50000
+            return -1
+        self.bitrate_target = value
+        return 0
+
 
 class FolderOfVideos(VideoParameters):
     """
@@ -249,6 +291,8 @@ class FolderOfVideos(VideoParameters):
         self.create_out_dir = True
         self.good_to_get = False
         self.good_to_plot = False
+        self.bitrate_target = 50000
+        self.gop_size = 30
 
         self.map = {
             'in_path': self.set_in_path,
@@ -260,7 +304,9 @@ class FolderOfVideos(VideoParameters):
             'software' : self.set_software,
             'framerate' : self.set_framerate,
             'display' : self.set_display,
-            'save' : self.set_save
+            'save' : self.set_save,
+            'gop_size' : self.set_gop,
+            'bitrate_target' : self.set_bitrate_target
             }
 
         for key, value in sorted(args[0].iteritems()):

@@ -26,13 +26,15 @@ class GetStats(object):
         """
         Detects if it is a folder or file and get stats
         """
+        ret = -1
         if isinstance(par, FolderOfVideos):
-            self.get_multiple_vid(par)
+            ret = self.get_multiple_vid(par)
         elif isinstance(par, VideoParameters):
-            self.get_single_vid(par)
+            ret = self.get_single_vid(par)
         else:
             print "Object type not handled"
             return -1
+        return ret
 
     def get_multiple_vid(self, par):
         in_path_list = list_files_in_dir(par.in_path, par.extensions)
@@ -113,7 +115,7 @@ class Wrapper(object):
             return -1
 
         args = []
-        args.append("mplayer")
+        args.append("mplayer -speed 100")
         args.append("-lavdopts vstats") #Create stats file
         args.append("-vo null") #Don't display video
         args.append("-fps %d" % fps) #Set framerate of the video
