@@ -18,6 +18,7 @@ class VideoParameters(object):
         """
         self.in_file = None     #Video file to play
         self.out_file = None    #Output files path & name related to video
+        self.out_path = None    #Output files path & name related to video
         self.stat_file = None   #Video stat file
         self.software = None    #Software/path to call
         self.framerate = None
@@ -31,6 +32,7 @@ class VideoParameters(object):
 
         self.map = {
             'in_file': self.set_in_file,
+            'out_path' : self.set_out_path,
             'out_file' : self.set_out_file,
             'stat_file' : self.set_stat_file,
             'software' : self.set_software,
@@ -85,74 +87,80 @@ class VideoParameters(object):
         """
         Check and set the file path parameter
         """
-        #Reset variables as we changed the input file
+        #Reset variable as we changed the input file
         self.good_to_get = False
-        self.good_to_plot = False
-        self.out_file = None
 
-        try:
-            string = str(string)
-        except ValueError:
-            print "the path provided is not a string"
-            self.in_file = None
-            return -1
+        string = path.abspath(string)
 
-        if not path.isfile(path.abspath(string)):
+        if not path.isfile(string):
             print "Error: input file doesn't exist !"
         else:
-            self.in_file = path.abspath(string)
+            self.in_file = string
+            self.set_out_file()
         return 0
 
 
-    def set_out_file(self, string):
+    def set_out_file(self):
         """
         Check and set the output file path
         """
+        #Reset variable as we changed the input file
         self.good_to_get = False
-        self.good_to_plot = False
 
-        try:
-            string = str(string)
-        except ValueError:
-            print "the path provided is not a string"
-            self.out_file = None
-            return -1
-
-        if string is None or "None" in string:
-            if self.save is False:
-                self.out_file = None
-                return 0
-        print path.splitext(string)[1]
-        if path.isfile(path.abspath(string)):
-            self.out_file = path.abspath(string)
-        elif path.splitext(string)[1] == "":
+        if self.out_path is not None:
             if self.in_file is not None:
-                if not path.isdir(string):
-                    if self.create_out_dir:
-                        try:
-                            mkdir(string)
-                        except OSError:
-                            print "Error while creating the output folder"
-                            self.out_file = None
-                            return -1
-                    else:
-                        print "Folder doesn't exist and can't be created"
-                        self.out_file = None
-                        return -1
                 no_ext_file = path.splitext(self.in_file)[0]
-                self.out_file = path.join(string,
+                self.out_file = path.join(self.out_path,
                                              path.split(no_ext_file)[1])
             else :
                 print "Can't set the output_path, need input file"
+                self.out_file = None
         else:
-            print "Shoudn't be here"
+            print "No out_path provided. What can we do ?"
+            self.out_file = None
         return 0
 
+    def set_out_path(self, string):
+        """
+        Check and set the output file path
+        """
+        string = path.abspath(string)
+
+        #If we provided a file, get the path out and add the file directly
+        if path.isfile(string):
+            self.out_path = path.dirname(string)
+        #It is already an existing path
+        elif path.isdir(string):
+            self.out_path = string
+        #We need to create the folder
+        elif not path.exists(string):
+            if self.create_out_dir:
+                try:
+                    mkdir(string)
+                except OSError:
+                    print "Error while creating the output folder"
+                    self.out_path = None
+                    return -1
+            else:
+                print "Folder doesn't exist and can't be created"
+                self.out_file = None
+                return -1
+            self.out_path = string
+        else:
+            print "Jesus, we created a monster ! It is not a file or folder !"
+            self.out_file = None
+            return -1
+
+        #Create a new out_file
+        self.set_out_file()
+        return 0
 
     def set_stat_file(self, string):
         """
         Check and set the output file path
         """
+        #Reset variable as we changed the stat file
+        self.good_to_plot = False
         try:
             string = str(string)
         except ValueError:
@@ -339,39 +347,6 @@ class FolderOfVideos(VideoParameters):
             print "Error: input path doesn't exist !"
         else:
             self.in_path = path.abspath(string)
-        return 0
-
-
-    def set_out_path(self, string):
-        """
-        Check and set the output file path
-        """
-        try:
-            string = str(string)
-        except ValueError:
-            print "the path provided is not a string"
-            self.out_path = None
-            return -1
-
-        if path.isdir(path.abspath(string)):
-            self.out_path = path.abspath(string)
-        elif not path.exists(string):
-            if self.create_out_dir:
-                try:
-                    mkdir(string)
-                except OSError:
-                    print "Error while creating the output folder"
-                    self.out_path = None
-                    return -1
-            else:
-                print "Folder doesn't exist and can't be created"
-                self.out_file = None
-                return -1
-            self.out_path = path.abspath(string)
-        else:
-            print "The output path provided is not a folder"
-            self.out_file = None
-            return -1
         return 0
 
     def set_extensions (self, ext_list):

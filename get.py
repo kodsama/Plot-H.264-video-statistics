@@ -67,12 +67,12 @@ class GetStats(object):
         #Rebase script to out_path (to save the vstat files in correct location)
         if par.out_file is not None:
             if path.isfile(par.out_file):
+                print "The file %s already exists ! Overwrite !" % par.out_file
                 out_dir = path.split(par.out_file)[0]
             elif path.isdir(par.out_file):
                 out_dir = par.out_file
             else:
-                print "Neither a file, Nor a folder ?"
-                return -1
+                out_dir = path.split(par.out_file)[0]
         else:
             out_dir = path.dirname(path.realpath(__file__))
         chdir(out_dir)

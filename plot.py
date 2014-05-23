@@ -51,7 +51,7 @@ class PlotStats(object):
             print "Missing parameters to plot video"
             return -1
 
-        print (">>> Starting plot of %s" % par.in_file)
+        print (">>> Starting plot of %s" % par.stat_file)
         try:
             csv = mlab.csv2rec(par.stat_file, comments='*', delimiter=' ')
         except IndexError:
@@ -158,7 +158,7 @@ class PlotStats(object):
         qp_ave /= frames
 
 
-        filename = path.splitext(path.basename(par.in_file))[0]
+        filename = path.splitext(path.basename(par.stat_file))[0]
         #
         #Create picture title and bitrate
         #
@@ -305,7 +305,7 @@ class PlotStats(object):
         #Save to png (after resize)
         #
         if par.save:
-            save_file = par.out_file + ".png"
+            save_file = path.splitext(par.stat_file)[0] + ".png"
             plt.savefig(save_file, format='png', dpi=100, bbox_inches='tight')
 
         #
@@ -314,7 +314,7 @@ class PlotStats(object):
         if par.display:
             self.fig.canvas.mpl_connect('button_press_event', self.pick_value)
             plt.show()
-        print (">>> Finished plotting %s" % par.in_file)
+        print (">>> Finished plotting %s" % par.stat_file)
         return 0
 
     def pick_value(self, event):
@@ -336,7 +336,7 @@ class PlotStats(object):
         Plot every scenarios
         """
         #Get every stat files in directory
-        if par.out_path is None:
+        if par.out_path is not None:
             out_dir = par.out_path
         else:
             out_dir = path.dirname(path.realpath(__file__))
@@ -345,6 +345,8 @@ class PlotStats(object):
         errors = 0
         for f in files:
             fullpath = path.join(par.in_path, f)
+            par.set_stat_file(fullpath)
+            par.set_in_file(fullpath)
             if self.plot_single_vid_stats(par) < 0:
                 errors += 1
         return errors

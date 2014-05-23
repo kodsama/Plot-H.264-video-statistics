@@ -72,7 +72,6 @@ def video_stat_plot(args):
     """
     if path.isfile(args['in_path']):
         args['in_file'] = args['in_path']
-        args['out_file'] = args['out_path']
         args['software'] = 'mplayer'
         vid_properties = VideoParameters(args)
     elif path.isdir(args['in_path']):
@@ -97,6 +96,10 @@ def video_stat_plot(args):
     if args['out_path'] is None:
         delete_files_in_dir(path.dirname(path.realpath(__file__)),
                             ("stats", "log"))
+    if (args['save'] == False and
+        vid_properties.stat_file is not None and
+        path.exists(vid_properties.stat_file)):
+        remove(vid_properties.stat_file)
     return
 
 
