@@ -261,11 +261,13 @@ class PlotStats(object):
 
         #Plot Mplayer average bitrate
         plot_ave_br = plt.subplot2grid((4, 2), (2, 0), colspan=2, rowspan=1)
-        high_val = mean(ave_br) + 0.1 * mean(ave_br)
+        high_val = mean(ave_br) + 0.25 * mean(ave_br)
+        if high_val > ave_bitrate_max:
+            high_val = ave_bitrate_max
         plot_ave_br.plot(x_val, maxrate, 'k-', alpha=0.6)
         plot_ave_br.plot(x_val, targrate, 'm--', alpha=0.5)
         if ave_bitrate_max < par.bitrate_target:
-            high_val = par.bitrate_target
+            high_val = ave_bitrate_max
         plot_ave_br.set_ylim([ave_bitrate_min, high_val])
         plot_ave_br.plot(x_val, ave_br, 'y-')
         plot_ave_br.grid()

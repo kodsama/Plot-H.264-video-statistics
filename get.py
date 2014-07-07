@@ -133,6 +133,7 @@ class Wrapper(object):
                             (path.splitext(path.basename(in_file))[0] +
                             "_mplayer_error.log"))
 
+        print "Mplayer gets stats from \"%s\"" % path.basename(in_file)
         with iopen(fname, 'wb') as writer, iopen(fname, 'rb', 1) as reader:
             process = Popen(command,
                             shell=True,
