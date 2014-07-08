@@ -44,12 +44,16 @@ def parse_arguments():
     parser.add_argument('-s', '--save', action='store_true', required=False,
                         dest='save', default=False,
                         help='save graphs')
-    parser.add_argument('-m', '--bitrate_target', dest='bitrate_target',
+    parser.add_argument('-t', '--bitrate_target', dest='bitrate_target',
                         type=int, required=False,
                         default=50000, help='target bitrate (kbps) of video')
     parser.add_argument('-g', '--gop_size', dest='gop_size',
                         type=int, required=False,
                         default=30, help='Group of Pictures size in video')
+    parser.add_argument('-m', '--markers', dest='frametype_markers',
+                        type=int, required=False,
+                        default=0, 
+                        help='Frame type markers plot (7:all, 4:I, 2:P, 1=B)')
 
     args = vars(parser.parse_args())
 

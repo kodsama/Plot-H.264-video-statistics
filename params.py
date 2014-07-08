@@ -24,6 +24,7 @@ class VideoParameters(object):
         self.framerate = None
         self.display = False
         self.save = False
+        self.frametype_markers = 0 #Markers to activate mask (uses IPB mask)
         self.create_out_dir = True
         self.good_to_get = False
         self.good_to_plot = False
@@ -39,6 +40,7 @@ class VideoParameters(object):
             'framerate' : self.set_framerate,
             'display' : self.set_display,
             'save' : self.set_save,
+            'frametype_markers' : self.set_frametype_markers,
             'gop_size' : self.set_gop,
             'bitrate_target' : self.set_bitrate_target
             }
@@ -65,6 +67,8 @@ class VideoParameters(object):
             self.good_to_get = False
         else:
             self.good_to_get = True
+        if self.frametype_markers is None:
+            self.good_to_get = False
         return 0
 
 
@@ -80,6 +84,8 @@ class VideoParameters(object):
             self.good_to_plot = False
         else:
             self.good_to_plot = True
+        if self.frametype_markers is None:
+            self.good_to_plot = False
         return 0
 
 
@@ -235,6 +241,26 @@ class VideoParameters(object):
             self.save = boolean
         return 0
 
+    def set_frametype_markers (self, value):
+        """
+        Check and set the frametype_markers parameter
+        """
+        try:
+            value = int(value)
+        except ValueError:
+            print "It seems that the frametype_markers is not an int"
+            self.frametype_markers = None
+            return -1
+        if not 0 < value <= 7:
+            print "frametype_markers provided is not realistic"
+            print "Set the mask to mark frames in the plot (-m followed by):"
+            print "IPB  Ixx  xPx  xxB  IPx  IxB  xPB  none"
+            print "111  100  010  001  110  101  011  000"
+            print " 7    4    2    1    6    5    3    0"
+            self.frametype_markers = None
+            return -1
+        self.frametype_markers = value
+        return 0
 
     def set_create_out_dir(self, boolean):
         """
@@ -304,6 +330,7 @@ class FolderOfVideos(VideoParameters):
         self.framerate = None
         self.display = False
         self.save = False
+        self.frametype_markers = 0        #Markers to activate mask (uses IPB mask)
         self.create_out_dir = True
         self.good_to_get = False
         self.good_to_plot = False
@@ -321,6 +348,7 @@ class FolderOfVideos(VideoParameters):
             'framerate' : self.set_framerate,
             'display' : self.set_display,
             'save' : self.set_save,
+            'frametype_markers' : self.frametype_markers,
             'gop_size' : self.set_gop,
             'bitrate_target' : self.set_bitrate_target
             }

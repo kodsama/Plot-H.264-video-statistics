@@ -4,12 +4,48 @@
 Python script that plots video data from mplayer
 """
 from os import path, makedirs
-from numpy import array, mean
+from numpy import array, mean, average, amin, amax, count_nonzero, nan
 from matplotlib import pyplot as plt
 from matplotlib import mlab as mlab
 from matplotlib import cbook as cbook
 from common import list_files_in_dir
 from params import VideoParameters, FolderOfVideos
+
+class PerFrameTypeData:
+    def __init__(self):
+        self.a = [] #Data for all frame types
+        self.i = [] #Data for I-frames only (contains 0 if not of that type)
+        self.p = [] #Data for P-frames only (contains 0 if not of that type)
+        self.b = [] #Data for B-frames only (contains 0 if not of that type)
+        self.a_min = -1 #Minimum found for these values
+        self.a_ave = -1  #Average found for these values
+        self.a_max = -1 #Maximum found for these values
+        self.i_min = -1 #Minimum found for I-frame values
+        self.i_ave = -1  #Average found for I-frame values
+        self.i_max = -1 #Maximum found for I-frame values
+        self.p_min = -1 #Minimum found for P-frame values
+        self.p_ave = -1  #Average found for P-frame values
+        self.p_max = -1 #Maximum found for P-frame values
+        self.b_min = -1 #Minimum found for B-frame values
+        self.b_ave = -1  #Average found for B-frame values
+        self.b_max = -1 #Maximum found for B-frame values
+
+    def find_margins(self):
+        self.a_min = amin(self.a)
+        self.a_ave = average(self.a)
+        self.a_max = amax(self.a)
+        self.i_min = amin(self.i)
+        self.i_ave = average(self.i)
+        self.i_max = amax(self.i)
+        self.p_min = amin(self.p)
+        self.p_ave = average(self.p)
+        self.p_max = amax(self.p)
+        self.b_min = amin(self.b)
+        self.b_ave = average(self.b)
+        self.b_max = amax(self.b)
+
+    def val_between_thr(self, low_thr, high_thr):
+        return count_nonzero((low_thr < self.a) & (self.a < high_thr))
 
 class PlotStats(object):
     """
@@ -36,6 +72,28 @@ class PlotStats(object):
             print "Object type not handled"
             return -1
         return ret
+
+    def save_by_type(self, data, typ, datapertype):
+        default = nan
+        value = int(data)
+        if typ == 'I':
+            datapertype.a.append(value)
+            datapertype.i.append(value)
+            datapertype.p.append(default)
+            datapertype.b.append(default)
+        elif typ == 'P':
+            datapertype.a.append(value)
+            datapertype.i.append(default)
+            datapertype.p.append(value)
+            datapertype.b.append(default)
+        elif typ == 'B':
+            datapertype.a.append(value)
+            datapertype.i.append(default)
+            datapertype.p.append(default)
+            datapertype.b.append(value)
+        else:
+            return -1
+        return 0
 
     def plot_single_vid_stats(self, par):
         """
@@ -78,76 +136,39 @@ class PlotStats(object):
         frame_type = 15
 
         frames = 1
-        qp_ave = 0
-        qp = []
-        size = []
-        time = []
-        mplay_br = []
-        ave_br = []
-        fr_type = []
+        qp = PerFrameTypeData()
+        size = PerFrameTypeData()
+        time = PerFrameTypeData()
+        mplay_br = PerFrameTypeData()
+        ave_br = PerFrameTypeData()
 
-        #Set graph margins
-        qp_min = 51
-        qp_max = 0
-        size_min = 99999999
-        size_max = 0
-        mplay_bitrate_min = 99999999
-        mplay_bitrate_max = 0
-        ave_bitrate_min = 99999999
-        ave_bitrate_max = 0
         br_fr_above_maxi = 0
-        mplay_fr_above_maxi = 0
-        ave_fr_above_maxi = 0
+        mplay_fr_over_max = 0
+        ave_fr_over_max = 0
 
         for line in csv:
             try:
+                #Frame type
+                fr_type = line[frame_type]
                 #QP
                 current_qp = int(line[qp_value])
                 if (current_qp > 1 and current_qp < 51):
-                    qp.append(current_qp)
-                    if current_qp < qp_min:
-                        qp_min = current_qp
-                    if current_qp > qp_max:
-                        qp_max = current_qp
+                    self.save_by_type(current_qp, fr_type, qp)
                 else:
                     print "QP isn't sane, skipping frame"
                     break
                 #Frame size
-                current_size = int(line[frame_size])
-                size.append(current_size)
-                if current_size < size_min:
-                    size_min = current_size
-                if current_size > size_max:
-                    size_max = current_size
+                current_frame_size = int(line[frame_size])
+                self.save_by_type(current_frame_size, fr_type, size)
                 #Time
-                time.append(float(line[frame_time]))
+                current_time = float(line[frame_time])
+                self.save_by_type(current_time, fr_type, time)
                 #Mplayer bitrate
                 current_mplay_br = float(line[mplay_bitrate][:-7])
-                mplay_br.append(current_mplay_br)
-                if current_mplay_br < mplay_bitrate_min:
-                    mplay_bitrate_min = current_mplay_br
-                if current_mplay_br > mplay_bitrate_max:
-                    mplay_bitrate_max = current_mplay_br
-                if current_mplay_br > par.bitrate_target:
-                    mplay_fr_above_maxi += 1
+                self.save_by_type(current_mplay_br, fr_type, mplay_br)
                 #Average bitrate
                 current_ave_br = float(line[ave_bitrate][:-7])
-                ave_br.append(current_ave_br)
-                if current_ave_br < ave_bitrate_min:
-                    ave_bitrate_min = current_ave_br
-                if current_ave_br > ave_bitrate_max:
-                    ave_bitrate_max = current_ave_br
-                if current_ave_br > par.bitrate_target:
-                    ave_fr_above_maxi += 1
-                #Frame type
-                if line[frame_type] == 'I':
-                    fr_type.append(1)
-                elif line[frame_type] == 'P':
-                    fr_type.append(0)
-                else:   #Unexpected
-                    fr_type.append(-1)
-
-                qp_ave += int(line[qp_value])
+                self.save_by_type(current_ave_br, fr_type, ave_br)
                 frames += 1
 
             except AttributeError:
@@ -155,8 +176,15 @@ class PlotStats(object):
                 if frames == 0:
                     return -1
                 break
-        qp_ave /= frames
 
+        #Get stats about retrieved data
+        qp.find_margins()
+        size.find_margins()
+        time.find_margins()
+        mplay_br.find_margins()
+        ave_br.find_margins()
+        mplay_fr_over_max = mplay_br.val_between_thr(0, par.bitrate_target)
+        ave_fr_over_max = ave_br.val_between_thr(0, par.bitrate_target)
 
         filename = path.splitext(path.basename(par.stat_file))[0]
         #
@@ -176,9 +204,9 @@ class PlotStats(object):
         targ = par.bitrate_target*0.95
         maxrate = [par.bitrate_target for fr in x_val]
         targrate = [targ for fr in x_val]
-        instant_bitrate = [0 for fr in x_val]
-        br_max = 0
-        br_min = 99999999
+        instant_bitrate = PerFrameTypeData()
+        for fr in x_val:
+            self.save_by_type(0, 'I', instant_bitrate)
 
         goback = 0
         for fr in x_val[:-1]:
@@ -191,23 +219,27 @@ class PlotStats(object):
                 continue
             else:
                 for prev in range (0, goback):
-                    instant_bitrate[fr] += size[fr-prev]
-                instant_bitrate[fr] *= goback*8
-                instant_bitrate[fr] /= goback*1024
-                if instant_bitrate[fr] > par.bitrate_target:
-                    br_fr_above_maxi += 1
-                if instant_bitrate[fr] > br_max:
-                    br_max = instant_bitrate[fr]
-                elif instant_bitrate[fr] < br_min:
-                    br_min = instant_bitrate[fr]
+                    instant_bitrate.a[fr] += size.a[fr-prev]
+                instant_bitrate.a[fr] *= goback*8
+                instant_bitrate.a[fr] /= goback*1024
+            #Simulate frame type
+            if size.i[fr] is not nan:
+                instant_bitrate.i[fr] = instant_bitrate.a[fr]
+            elif size.p[fr] is not nan:
+                instant_bitrate.p[fr] = instant_bitrate.a[fr]
+            elif size.b[fr] is not nan:
+                instant_bitrate.b[fr] = instant_bitrate.a[fr]
 
-        instant_bitrate = array(instant_bitrate)
-        br_over_pcent = (br_max - par.bitrate_target)*100/par.bitrate_target
+        instant_bitrate.find_margins()
+        br_fr_above_maxi = instant_bitrate.val_between_thr(0, par.bitrate_target)
+
+        br_over_pcent = (instant_bitrate.a_max - par.bitrate_target)*100/par.bitrate_target
         br_over_num = br_fr_above_maxi*100/frames
-        mplay_over_pcent = (mplay_bitrate_max - par.bitrate_target)*100/par.bitrate_target
-        mplay_over_num = mplay_fr_above_maxi*100/frames
-        ave_over_pcent = (ave_bitrate_max - par.bitrate_target)*100/par.bitrate_target
-        ave_over_num = ave_fr_above_maxi*100/frames
+        mplay_over_pcent = (mplay_br.a_max - par.bitrate_target)*100/par.bitrate_target
+        mplay_over_num = mplay_fr_over_max*100/frames
+        ave_over_pcent = (ave_br.a_max - par.bitrate_target)*100/par.bitrate_target
+        ave_over_num = ave_fr_over_max*100/frames
+
         #
         #Plot graphs
         #
@@ -216,87 +248,118 @@ class PlotStats(object):
 
         #Plot QP values
         plot_qp = plt.subplot2grid((4, 2), (3, 1))
-        plot_qp.plot(x_val, qp, 'm-')
+        #Markers
+        if par.frametype_markers & 4: #I-frame markers
+            plot_qp.plot(x_val, qp.i, 'co')
+        if par.frametype_markers & 2: #P-frame markers
+            plot_qp.plot(x_val, qp.p, 'go')
+        if par.frametype_markers & 1: #B-frame markers
+            plot_qp.plot(x_val, qp.b, 'mo')
+        plot_qp.plot(x_val, qp.a, 'b-')
         plot_qp.grid()
-        plot_qp.set_ylim([qp_min-1, qp_max+1])
+        plot_qp.set_ylim([qp.a_min-0.5, qp.a_max+0.5])
         plot_qp.set_title('QP values')
         plot_qp.set_xlabel('Frame number')
         plot_qp.set_ylabel('QP value')
         ymin, ymax = plot_qp.get_ylim()
-        plot_qp.text(1.0, 1.01, 'QP average: %d' % (qp_ave),
+        plot_qp.text(1.0, 1.01, 'QP average: %d' % (qp.a_ave),
             horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
             transform=plot_qp.transAxes)
 
         #Plot mplayer provided bitrate
         plot_mplay_br = plt.subplot2grid((4, 2), (1, 0), colspan=2, rowspan=1)
-        if mplay_bitrate_max > par.bitrate_target:
+        if mplay_br.a_max > par.bitrate_target:
             plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
             plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
         else:
-            plot_mplay_br.set_ylim([mplay_bitrate_min, mplay_bitrate_max])
-        plot_mplay_br.plot(x_val, mplay_br, 'r-')
+            plot_mplay_br.set_ylim([mplay_br.a_min, mplay_br.a_max])
+        if par.frametype_markers & 4: #I-frame markers
+            plot_mplay_br.plot(x_val, mplay_br.i, 'co')
+        if par.frametype_markers & 2: #P-frame markers
+            plot_mplay_br.plot(x_val, mplay_br.p, 'go')
+        if par.frametype_markers & 1: #B-frame markers
+            plot_mplay_br.plot(x_val, mplay_br.b, 'mo')
+        plot_mplay_br.plot(x_val, mplay_br.a, 'r-')
         plot_mplay_br.grid()
-        #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br>=par.bitrate_target,
+        #plot_mplay_br.fill_between(x_val, mplay_br.a, where=mplay_br>=par.bitrate_target,
                                 #facecolor='red', interpolate=True, alpha=0.25)
-        #plot_mplay_br.fill_between(x_val, mplay_br, where=mplay_br<par.bitrate_target,
+        #plot_mplay_br.fill_between(x_val, mplay_br.a, where=mplay_br<par.bitrate_target,
                                 #facecolor='green', alpha=0.2)
         ymin, ymax = plot_mplay_br.get_ylim()
         plot_mplay_br.set_title('Instant bitrate (from mplayer)')
         plot_mplay_br.set_xlabel('Frame number')
         plot_mplay_br.set_ylabel('Bit rate (kbps)')
         plot_mplay_br.text(1.0, 1.01,
-            ('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (mplay_bitrate_max, mplay_over_pcent, mplay_fr_above_maxi, mplay_over_num)),
+            ('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (mplay_br.a_max, mplay_over_pcent, mplay_fr_over_max, mplay_over_num)),
             horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
             transform=plot_mplay_br.transAxes)
 
         #Plot Size
         plot_size = plt.subplot2grid((4, 2), (3, 0))
-        #plot_size.set_ylim([size_min, size_max])
-        plot_size.plot(x_val, size, 'b-')
+        #plot_size.set_ylim([size.a_min, size.a_max])
+        if par.frametype_markers & 4: #I-frame markers
+            plot_size.plot(x_val, size.i, 'co')
+        if par.frametype_markers & 2: #P-frame markers
+            plot_size.plot(x_val, size.p, 'go')
+        if par.frametype_markers & 1: #B-frame markers
+            plot_size.plot(x_val, size.b, 'mo')
+        plot_size.plot(x_val, size.a, 'b-')
         plot_size.grid()
-        plot_size.fill_between(x_val, size, facecolor='b', alpha=0.5)
+        plot_size.fill_between(x_val, size.a, facecolor='b', alpha=0.5)
         plot_size.set_title('Size of frames')
         plot_size.set_xlabel('Frame number')
         plot_size.set_ylabel('Size')
 
         #Plot Mplayer average bitrate
         plot_ave_br = plt.subplot2grid((4, 2), (2, 0), colspan=2, rowspan=1)
-        high_val = mean(ave_br) + 0.25 * mean(ave_br)
-        if high_val > ave_bitrate_max:
-            high_val = ave_bitrate_max
+        high_val = ave_br.a_ave + 0.25 * ave_br.a_ave
+        if high_val > ave_br.a_max:
+            high_val = ave_br.a_max
         plot_ave_br.plot(x_val, maxrate, 'k-', alpha=0.6)
         plot_ave_br.plot(x_val, targrate, 'm--', alpha=0.5)
-        if ave_bitrate_max < par.bitrate_target:
-            high_val = ave_bitrate_max
-        plot_ave_br.set_ylim([ave_bitrate_min, high_val])
-        plot_ave_br.plot(x_val, ave_br, 'y-')
+        if ave_br.a_max < par.bitrate_target:
+            high_val = ave_br.a_max
+        plot_ave_br.set_ylim([ave_br.a_min, high_val])
+        if par.frametype_markers & 4: #I-frame markers
+            plot_ave_br.plot(x_val, ave_br.i, 'co')
+        if par.frametype_markers & 2: #P-frame markers
+            plot_ave_br.plot(x_val, ave_br.p, 'go')
+        if par.frametype_markers & 1: #B-frame markers
+            plot_ave_br.plot(x_val, ave_br.b, 'mo')
+        plot_ave_br.plot(x_val, ave_br.a, 'y-')
         plot_ave_br.grid()
-        plot_ave_br.fill_between(x_val, ave_br, facecolor='y', alpha=0.5)
+        plot_ave_br.fill_between(x_val, ave_br.a, facecolor='y', alpha=0.5)
         plot_ave_br.set_title('Average bitrate (from mplayer)')
         plot_ave_br.set_xlabel('Frame number')
         plot_ave_br.set_ylabel('bitrate')
 
         #Plot Bitrate frames
         plot_br = plt.subplot2grid((4, 2), (0, 0), colspan=2, rowspan=1)
-        if br_max > par.bitrate_target:
+        if instant_bitrate.a_max > par.bitrate_target:
             plot_br.plot(x_val, maxrate, 'k-', alpha=0.6)
             plot_br.plot(x_val, targrate, 'm--', alpha=0.5)
         else:
-            plot_br.set_ylim([br_min, br_max])
-        plot_br.plot(x_val, instant_bitrate, 'r-')
+            plot_br.set_ylim([instant_bitrate.a_min, instant_bitrate.a_max])
+        if par.frametype_markers & 4: #I-frame markers
+            plot_br.plot(x_val, instant_bitrate.i, 'co')
+        if par.frametype_markers & 2: #P-frame markers
+            plot_br.plot(x_val, instant_bitrate.p, 'go')
+        if par.frametype_markers & 1: #B-frame markers
+            plot_br.plot(x_val, instant_bitrate.b, 'mo')
+        plot_br.plot(x_val, instant_bitrate.a, 'r-')
         plot_br.grid()
-        #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate>=par.bitrate_target,
+        #plot_br.fill_between(x_val, instant_bitrate.a, where=instant_bitrate>=par.bitrate_target,
                             #facecolor='red', interpolate=True, alpha=0.25)
-        #plot_br.fill_between(x_val, instant_bitrate, where=instant_bitrate<par.bitrate_target,
+        #plot_br.fill_between(x_val, instant_bitrate.a, where=instant_bitrate<par.bitrate_target,
                             #facecolor='green', alpha=0.2)
         ymin, ymax = plot_br.get_ylim()
         plot_br.set_title('Instant bitrate (calculated from image sizes)')
         plot_br.set_xlabel('Frame number')
         plot_br.set_ylabel('Bit rate (kbps)')
-        br_over_pcent = (br_max - par.bitrate_target)*100/par.bitrate_target
+        br_over_pcent = (instant_bitrate.a_max - par.bitrate_target)*100/par.bitrate_target
         br_over_num = br_fr_above_maxi*100/frames
         plot_br.text(1.0, 1.01,
-            ('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (br_max, br_over_pcent, br_fr_above_maxi, br_over_num)),
+            ('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (instant_bitrate.a_max, br_over_pcent, br_fr_above_maxi, br_over_num)),
             horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
             transform=plot_br.transAxes)
 
@@ -314,7 +377,7 @@ class PlotStats(object):
         #Display
         #
         if par.display:
-            self.fig.canvas.mpl_connect('button_press_event', self.pick_value)
+            #self.fig.canvas.mpl_connect('button_press_event', self.pick_value)
             plt.show()
         print (">>> Finished plotting %s" % par.stat_file)
         return 0
