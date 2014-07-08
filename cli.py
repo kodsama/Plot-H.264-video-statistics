@@ -52,8 +52,12 @@ def parse_arguments():
                         default=30, help='Group of Pictures size in video')
     parser.add_argument('-m', '--markers', dest='frametype_markers',
                         type=int, required=False,
-                        default=0, 
+                        default=0,
                         help='Frame type markers plot (7:all, 4:I, 2:P, 1=B)')
+    parser.add_argument('-w', '--compute_window', dest='window',
+                        type=int, required=False,
+                        default=1,
+                        help='Size of the window in seconds to compute values')
 
     args = vars(parser.parse_args())
 

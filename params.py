@@ -25,6 +25,7 @@ class VideoParameters(object):
         self.display = False
         self.save = False
         self.frametype_markers = 0 #Markers to activate mask (uses IPB mask)
+        self.window = 0         #Window in seconds to use for computations
         self.create_out_dir = True
         self.good_to_get = False
         self.good_to_plot = False
@@ -41,6 +42,7 @@ class VideoParameters(object):
             'display' : self.set_display,
             'save' : self.set_save,
             'frametype_markers' : self.set_frametype_markers,
+            'window' : self.set_window,
             'gop_size' : self.set_gop,
             'bitrate_target' : self.set_bitrate_target
             }
@@ -262,6 +264,23 @@ class VideoParameters(object):
         self.frametype_markers = value
         return 0
 
+    def set_window (self, value):
+        """
+        Check and set the window parameter
+        """
+        try:
+            value = int(value)
+        except ValueError:
+            print "It seems that the window parameter is not an int"
+            self.window = None
+            return -1
+        if not 0 < value < 100000:
+            print "window provided is not realistic"
+            self.window = None
+            return -1
+        self.window = value
+        return 0
+
     def set_create_out_dir(self, boolean):
         """
         Check and set the save parameter
@@ -331,6 +350,7 @@ class FolderOfVideos(VideoParameters):
         self.display = False
         self.save = False
         self.frametype_markers = 0        #Markers to activate mask (uses IPB mask)
+        self.window = 0         #Window in seconds to use for computations
         self.create_out_dir = True
         self.good_to_get = False
         self.good_to_plot = False
@@ -349,6 +369,7 @@ class FolderOfVideos(VideoParameters):
             'display' : self.set_display,
             'save' : self.set_save,
             'frametype_markers' : self.frametype_markers,
+            'window' : self.set_window,
             'gop_size' : self.set_gop,
             'bitrate_target' : self.set_bitrate_target
             }
