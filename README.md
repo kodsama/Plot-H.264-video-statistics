@@ -1,27 +1,44 @@
 mplayer - plot H.264 video data
 ======================
 
-Draw statistics about H.264 video(s) in a folder pr a single video.
-Information are provided by mplayer vstats.
+Draw statistics from H.264 video(s) (single video or in a folder).
+Information are provided by mplayer vstats and then displayed as graphs.
 
 Supported operations:
-Draw statistics from a single video file and then display and/or save it as png
-Draw statistics from video files in a folder (selected extensions)
+Draw statistics from a single video file and then display these on a graph
+Draw statistics from video files in a folder (providing video extensions)
+Save graphs to a png files and statistics from mplayer to a stat files
+Manipulate the graphs when displayed by zooming, adding frame type markers.
 
 Information :
-Bitrate (from mplayer, average, custom instantanious)
+Bitrate (from mplayer, average, custom instant bitrate on a predefined window)
 Frame sizes
 QP values
+
+Installation
+-----
+If you are running on Ubuntu/Debian just run the INSTALL.sh file as root
+
+    $ sudo chmod +x INSTALL.sh
+    $ ./INSTALL.sh
+
+If you use another linux distribution please feel free to have this script evolve
 
 Usage
 -----
 
     $ Get command list
-    $ ./main.py -h
-    $ Draw statistics from a folder of .mkv and .ps files (25 fps) to png files
-    $ ./main.py -i input/folder -o output/folder -f 25 -e mkv ps -s
-    $ Display statistics from a file (25 fps by default)
-    $ ./main.py -i input/file.mp4 -d
+    $ ./cli.py -h
+    $ Save statistics file and png from a folder of .mkv and .ps files
+    $ ./cli.py -i input/folder -o output/folder -f 25 -e mkv ps -s
+    $ Display statistics from a file (25 fps, gop 30, window of 1, no markers by default)
+    $ ./cli.py -i input/file.mp4 -d
+    $ Display statistics from a file of a gop 2, framerate 10, with I-frame markers
+    $ ./cli.py -i input/file.mp4 -d -g 2 -f 10 -m 4
+    $ Display statistics from a file of a gop 2, framerate 10, with all frame markers
+    $ ./cli.py -i input/file.mp4 -d -g 2 -f 10 -m 7
+    $ Display statistics from a file of framerate 10 with average bitrate over 4 seconds
+    $ ./cli.py -i input/file.mp4 -d -f 10 -w 4
 
 Files
 -----
@@ -29,4 +46,7 @@ Files
 * plot.py : plotting functions, get data from mplayer vstats files
 * common.py : contains common general usage functions
 * params.py : contains the objects used by the functions
-* main.py : Wrapper for CLI calls
+* cli.py : wrapper for CLI calls
+* INSTALL.sh : installation shell script (installs dependencies)
+* README.md : this file, contains the readme
+* LICENSE : contains the licensing information
