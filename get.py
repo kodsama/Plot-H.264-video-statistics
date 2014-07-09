@@ -37,15 +37,13 @@ class GetStats(object):
         return ret
 
     def get_multiple_vid(self, par):
-        in_path_list = list_files_in_dir(par.in_path, par.extensions)
-        print "Found %d file(s) to get." % len(in_path_list)
+        #Process files in folder
+        par.create_video_tree()
         errors = 0
-        for files in in_path_list:
-            #Process files in folder
-            filename = path.split(files)[1]
+        for files in par.videos:
+            filename = path.split(files.in_file)[1]
             print "Processing %s" % filename
-            par.set_in_file(files)
-            if self.get_single_vid(par) < 0:
+            if self.get_single_vid(files) < 0:
                 errors += 1;
         return errors
 
@@ -91,10 +89,10 @@ class GetStats(object):
             print "ERROR: Can't find vstat file"
             return result
         if par.out_file is not None:
-            par.stat_file = par.out_file + ".stats"
+            par.set_stat_file(par.out_file + ".stats")
         else:
-            par.stat_file = path.join(out_dir,path.split(path.splitext(par.in_file)[0])[1])
-            par.stat_file += ".stats"
+            print "Please provide out_file !"
+            return -1
         rename(vstat_file, par.stat_file)
         return result
 

@@ -423,19 +423,12 @@ class PlotStats(object):
         Plot every scenarios
         """
         #Get every stat files in directory
-        if par.out_path is not None:
-            out_dir = par.out_path
-        else:
-            out_dir = path.dirname(path.realpath(__file__))
-        files = list_files_in_dir(out_dir, ("stats",))
-        print "Found %d file(s) to plot." % len(files)
         errors = 0
-        for f in files:
-            fullpath = path.join(par.in_path, f)
-            par.set_stat_file(fullpath)
-            par.set_in_file(fullpath)
-            if self.plot_single_vid_stats(par) < 0:
-                errors += 1
+        for files in par.videos:
+            filename = path.split(files.in_file)[1]
+            print "Processing %s" % filename
+            if self.plot_single_vid_stats(files) < 0:
+                errors += 1;
         return errors
 
 if __name__ == "__main__":

@@ -78,12 +78,11 @@ def video_stat_plot(args):
     """
     Calls the functions for plotting the video statistics
     """
+    args['software'] = 'mplayer'
     if path.isfile(args['in_path']):
         args['in_file'] = args['in_path']
-        args['software'] = 'mplayer'
         vid_properties = VideoParameters(args)
     elif path.isdir(args['in_path']):
-        args['software'] = 'mplayer'
         vid_properties = FolderOfVideos(args)
     else:
         print "Path/File doesn't exist !"
@@ -95,19 +94,25 @@ def video_stat_plot(args):
     ret = get.get_vid(vid_properties)
     if ret is None:
         ret = 999
-    print "Error encountered with %d files" % ret
+    print "Get encountered error(s) with %d files" % ret
     ret = plot.plot_vid_stats(vid_properties)
     if ret is None:
         ret = 999
-    print "Error encountered with %d files" % ret
+    print "Plot encountered error(s) with %d file" % ret
     #If we don't want to save, remove file
-    if args['out_path'] is None:
+    if args['save'] == False: 
+        if isinstance(vid_properties, FolderOfVideos):
+            for st_file in vid_properties.videos:
+                if (st_file.stat_file is not None and 
+                   path.exists(st_file.stat_file)):
+                    remove(st_file.stat_file)
+        elif isinstance(vid_properties, VideoParameters):
+            if (vid_properties.stat_file is not None and
+               path.exists(vid_properties.stat_file)):
+                remove(vid_properties.stat_file)
+        #Delete files in the software path (stored here if no out_path provided)
         delete_files_in_dir(path.dirname(path.realpath(__file__)),
                             ("stats", "log"))
-    if (args['save'] == False and
-        vid_properties.stat_file is not None and
-        path.exists(vid_properties.stat_file)):
-        remove(vid_properties.stat_file)
     return
 
 
