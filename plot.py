@@ -199,6 +199,7 @@ class PlotStats(object):
         """
         self.fig = None
         self.plot_text = None
+        self.plots = []
 
     def plot_vid_stats(self, par):
         """
@@ -213,6 +214,81 @@ class PlotStats(object):
             print "Object type not handled"
             return -1
         return ret
+
+    def plot_graph(self, params, x_val, y_val):
+        """
+        Plot graph with data, returns the pointer to the plot
+        Input:
+            params: plot parameters (dict)
+            labels: labels for the plot (list)
+                    format: (title, x_label, Y_label)
+            x_val: x axis data (array)
+                    format: 1D array
+            y_val: y axis data (list of arrays and attached parameters)
+                    format: list of 1D array(s) (same length as x_val)
+                            attached dictionnary with parameters
+            Note: The last graph in the list will be drawn last so on top
+        Output:
+            pointer to the subplot
+        """
+        #Check that we have a dictionnary
+        if not isinstance(params, dict):
+            print "Please provide a dictionnary as parameter"
+            return -1
+
+        #Create plot
+        if not params.get('x_pos') or not params.get('y_pos'):
+            print "Please provide coordinates"
+            return -1
+        if (not isinstance(params.get('x_pos'), tuple) or
+            not isinstance(params.get('y_pos'), tuple)):
+            print "Please provide correct coordinates"
+            return -1
+
+        if params.get('rowspan') and params.get('colspan'):
+            graph = plt.subplot2grid((params.get('x_pos'), params.get('y_pos')),
+                                        colspan=params.get('colspan'), rowspan=params.get('rowspan'))
+        else:
+            graph = plt.subplot2grid(params.get('x_pos'), params.get('y_pos'))
+
+        #Add custom limits ?
+        if (params.get('lim_min') and params.get('lim_max')):
+            graph.set_ylim(params.get('lim_min'), params.get('lim_max'))
+        #Set title ?
+        if params.get('title'):
+            graph.set_title(params.get('title'))
+        #Set labels ?
+        if params.get('x_label'):
+            graph.set_xlabel(params.get('x_label'))
+        if params.get('y_label'):
+            graph.set_xlabel(params.get('y_label'))
+	#Add grid ?
+	if params.get('grid'):
+	    graph.grid()
+
+        #Check that we have a list of dictionnaries
+        if y_val is None or not isinstance(y_val, list):
+            print "Expected a list ! not a %s" % type(y_val)
+            return -1
+        #Plot everything we want
+        for val in (y_val):
+            if not isinstance(val, dict):
+                print "Expected a dictionary ! not a %s" % type(val)
+                break
+            if len(val.get('data', 0)) != len(x_val):
+                print "Invalid val size (x:%d, y:%d)" % (len(x_val), len(val))
+                break
+
+            #Create plot
+            graph.plot(x_val, val.get('data'),
+                       val.get('color', 'k'),
+                       alpha=val.get('alpha', '1.0'))
+            #Add filling ?
+            if (val.get('fill_color') or val.get('fill_alpha')):
+                graph.fill_between(x_val, val.get('data'),
+                                   facecolor=val.get('fill_color', 'k'),
+                                   alpha=val.get('fill_alpha', 1.0))
+        return graph
 
     def plot_single_vid_stats(self, par):
         """
@@ -275,111 +351,208 @@ class PlotStats(object):
         self.fig = plt.figure(figsize=(20.0, 16.0))
         self.fig.suptitle(test_str)
 
-        #Plot QP values
-        plot_qp = plt.subplot2grid((4, 2), (3, 1))
-        #Markers
-        if par.frametype_markers & 4: #I-frame markers
-            plot_qp.plot(x_val, data.qp.i, 'co')
-        if par.frametype_markers & 2: #P-frame markers
-            plot_qp.plot(x_val, data.qp.p, 'go')
+        #Create QP values data
+        y_val = []
+        params = {
+            'x_pos' : (4, 2),
+            'y_pos' : (3, 1),
+            'title' : 'QP values',
+            'x_label' : 'Frame number',
+            'y_label' : 'QP values',
+            'lim_min' : data.qp.a_min-0.5,
+            'lim_max' : data.qp.a_max+0.5,
+            'grid' : True
+            }
+        to_plot = {'data' : data.qp.a, 'color' : 'b-', 'alpha' : 1.0}
+        y_val.append(to_plot)
+        #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            plot_qp.plot(x_val, data.qp.b, 'mo')
-        plot_qp.plot(x_val, data.qp.a, 'b-')
-        plot_qp.grid()
-        plot_qp.set_ylim([data.qp.a_min-0.5, data.qp.a_max+0.5])
-        plot_qp.set_title('QP values')
-        plot_qp.set_xlabel('Frame number')
-        plot_qp.set_ylabel('QP value')
-        plot_qp.text(1.0, 1.01, 'QP average: %d' % (data.qp.a_ave),
-            horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
-            transform=plot_qp.transAxes)
-
-        #Plot mplayer provided bitrate
-        plot_mplay_br = plt.subplot2grid((4, 2), (1, 0), colspan=2, rowspan=1)
-        if data.mplay_br.a_max > par.bitrate_target:
-            plot_mplay_br.plot(x_val, maxrate, 'k-', alpha=0.6)
-            plot_mplay_br.plot(x_val, targrate, 'm--', alpha=0.5)
+            to_plot = {'data' : data.qp.b, 'color' : 'mo', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 2: #P-frame markers
+            to_plot = {'data' : data.qp.p, 'color' : 'go', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 4: #I-frame markers
+            to_plot = {'data' : data.qp.i, 'color' : 'co', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        #Draw QP plot
+        plot = self.plot_graph(params, x_val, y_val)
+        if self.plots < 0:
+            print "Error printing %s" % params.get('title', 'None')
         else:
-            plot_mplay_br.set_ylim([data.mplay_br.a_min, data.mplay_br.a_max])
-        if par.frametype_markers & 4: #I-frame markers
-            plot_mplay_br.plot(x_val, data.mplay_br.i, 'co')
-        if par.frametype_markers & 2: #P-frame markers
-            plot_mplay_br.plot(x_val, data.mplay_br.p, 'go')
-        if par.frametype_markers & 1: #B-frame markers
-            plot_mplay_br.plot(x_val, data.mplay_br.b, 'mo')
-        plot_mplay_br.plot(x_val, data.mplay_br.a, 'r-')
-        plot_mplay_br.grid()
-        plot_mplay_br.set_title('Instant bitrate (from mplayer)')
-        plot_mplay_br.set_xlabel('Frame number')
-        plot_mplay_br.set_ylabel('Bit rate (kbps)')
-        plot_mplay_br.text(1.0, 1.01,
-            ('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (data.mplay_br.a_max,
-            mplay_over_pcent, mplay_fr_over_max, mplay_over_num)),
-            horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
-            transform=plot_mplay_br.transAxes)
+            self.plots.append(plot)
+        #TODO: Handle linked text
+        #plot_qp.text(1.0, 1.01, 'QP average: %d' % (data.qp.a_ave),
+            #horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
+            #transform=plot_qp.transAxes)
 
-        #Plot Size
-        plot_size = plt.subplot2grid((4, 2), (3, 0))
-        #plot_size.set_ylim([data.size.a_min, data.size.a_max])
-        if par.frametype_markers & 4: #I-frame markers
-            plot_size.plot(x_val, data.size.i, 'co')
-        if par.frametype_markers & 2: #P-frame markers
-            plot_size.plot(x_val, data.size.p, 'go')
+        #Create Mplayer provided bitrate data
+        y_val = []
+        params = {
+            'x_pos' : (4, 2),
+            'y_pos' : (1, 0),
+            #'colspan' : 2, #TODO
+            #'rowspan' : 1, #TODO
+            'title' : 'Instant bitrate (from mplayer)',
+            'x_label' : 'Frame number',
+            'y_label' : 'Bit rate (kbps)',
+            'grid' : True
+            }
+        if data.mplay_br.a_max > par.bitrate_target:
+            to_plot = {'data' : maxrate, 'color' : 'k-', 'alpha' : 0.6}
+            y_val.append(to_plot)
+            to_plot = {'data' : targrate, 'color' : 'm--', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        to_plot = {'data' : data.mplay_br.a, 'color' : 'r-'}
+        y_val.append(to_plot)
+        #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            plot_size.plot(x_val, data.size.b, 'mo')
-        plot_size.plot(x_val, data.size.a, 'b-')
-        plot_size.grid()
-        plot_size.fill_between(x_val, data.size.a, facecolor='b', alpha=0.5)
-        plot_size.set_title('Size of frames')
-        plot_size.set_xlabel('Frame number')
-        plot_size.set_ylabel('Size')
+            to_plot = {'data' : data.mplay_br.b, 'color' : 'mo', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 2: #P-frame markers
+            to_plot = {'data' : data.mplay_br.p, 'color' : 'go', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 4: #I-frame markers
+            to_plot = {'data' : data.mplay_br.i, 'color' : 'co', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        #Draw Mplayer provided bitrate plot
+        plot = self.plot_graph(params, x_val, y_val)
+        if self.plots < 0:
+            print "Error printing %s" % params.get('title', 'None')
+        else:
+            self.plots.append(plot)
+        #TODO: Handle linked text
+        #plot_mplay_br.text(1.0, 1.01,
+            #('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (data.mplay_br.a_max,
+            #mplay_over_pcent, mplay_fr_over_max, mplay_over_num)),
+            #horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
+            #transform=plot_mplay_br.transAxes)
+
+        #Create size data
+        y_val = []
+        params = {
+            'x_pos' : (4, 2),
+            'y_pos' : (3, 0),
+            'title' : 'Size of frames',
+            'x_label' : 'Frame number',
+            'y_label' : 'Size (bits)',
+            'grid' : True
+            }
+        if data.size.a_max > par.bitrate_target:
+            to_plot = {'data' : maxrate, 'color' : 'k-', 'alpha' : 0.6}
+            y_val.append(to_plot)
+            to_plot = {'data' : targrate, 'color' : 'm--', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        to_plot = {
+            'data' : data.size.a,
+            'color' : 'b-',
+            'fill_color' : 'b',
+            'fill_alpha' : 0.5
+            }
+        y_val.append(to_plot)
+        #Create markers data (if needed)
+        if par.frametype_markers & 1: #B-frame markers
+            to_plot = {'data' : data.size.b, 'color' : 'mo', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 2: #P-frame markers
+            to_plot = {'data' : data.size.p, 'color' : 'go', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 4: #I-frame markers
+            to_plot = {'data' : data.size.i, 'color' : 'co', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        #Draw size plot
+        plot = self.plot_graph(params, x_val, y_val)
+        if self.plots < 0:
+            print "Error printing %s" % params.get('title', 'None')
+        else:
+            self.plots.append(plot)
 
         #Plot Mplayer average bitrate
-        plot_ave_br = plt.subplot2grid((4, 2), (2, 0), colspan=2, rowspan=1)
+        y_val = []
+        params = {
+            'x_pos' : (4, 2),
+            'y_pos' : (2, 0),
+            #'colspan' : 2, #TODO
+            #'rowspan' : 1, #TODO
+            'title' : 'Average bitrate (from mplayer)',
+            'x_label' : 'Frame number',
+            'y_label' : 'Bit rate (kbps)',
+            'grid' : True
+            }
         high_val = data.ave_br.a_ave + 0.25 * data.ave_br.a_ave
-        if high_val > data.ave_br.a_max:
-            high_val = data.ave_br.a_max
-        plot_ave_br.plot(x_val, maxrate, 'k-', alpha=0.6)
-        plot_ave_br.plot(x_val, targrate, 'm--', alpha=0.5)
-        if data.ave_br.a_max < par.bitrate_target:
-            high_val = data.ave_br.a_max
-        plot_ave_br.set_ylim([data.ave_br.a_min, high_val])
-        if par.frametype_markers & 4: #I-frame markers
-            plot_ave_br.plot(x_val, data.ave_br.i, 'co')
-        if par.frametype_markers & 2: #P-frame markers
-            plot_ave_br.plot(x_val, data.ave_br.p, 'go')
+        if high_val < data.ave_br.a_max:
+            params['limit_min'] = 0
+            params['limit_max'] = high_val
+        if data.ave_br.a_max > par.bitrate_target:
+            to_plot = {'data' : maxrate, 'color' : 'k-', 'alpha' : 0.6}
+            y_val.append(to_plot)
+            to_plot = {'data' : targrate, 'color' : 'm--', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        to_plot = {
+            'data' : data.ave_br.a,
+            'color' : 'y-',
+            'fill_color' : 'y',
+            'fill_alpha' : 0.5
+            }
+        y_val.append(to_plot)
+        #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            plot_ave_br.plot(x_val, data.ave_br.b, 'mo')
-        plot_ave_br.plot(x_val, data.ave_br.a, 'y-')
-        plot_ave_br.grid()
-        plot_ave_br.fill_between(x_val, data.ave_br.a, facecolor='y', alpha=0.5)
-        plot_ave_br.set_title('Average bitrate (from mplayer)')
-        plot_ave_br.set_xlabel('Frame number')
-        plot_ave_br.set_ylabel('bitrate')
-
-        #Plot Bitrate frames
-        plot_br = plt.subplot2grid((4, 2), (0, 0), colspan=2, rowspan=1)
-        if calc_bitrate.a_max > par.bitrate_target:
-            plot_br.plot(x_val, maxrate, 'k-', alpha=0.6)
-            plot_br.plot(x_val, targrate, 'm--', alpha=0.5)
+            to_plot = {'data' : data.ave_br.b, 'color' : 'mo', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 2: #P-frame markers
+            to_plot = {'data' : data.ave_br.p, 'color' : 'go', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 4: #I-frame markers
+            to_plot = {'data' : data.ave_br.i, 'color' : 'co', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        #Draw Mplayer average plot
+        plot = self.plot_graph(params, x_val, y_val)
+        if self.plots < 0:
+            print "Error printing %s" % params.get('title', 'None')
         else:
-            plot_br.set_ylim([calc_bitrate.a_min, calc_bitrate.a_max])
-        if par.frametype_markers & 4: #I-frame markers
-            plot_br.plot(x_val, calc_bitrate.i, 'co')
-        if par.frametype_markers & 2: #P-frame markers
-            plot_br.plot(x_val, calc_bitrate.p, 'go')
+            self.plots.append(plot)
+
+        #Plot custom bitrate frames
+        y_val = []
+        params = {
+            'x_pos' : (4, 2),
+            'y_pos' : (0, 0),
+            #'colspan' : 2, #TODO
+            #'rowspan' : 1, #TODO
+            'title' : 'Instant bitrate (calculated from image sizes)',
+            'x_label' : 'Frame number',
+            'y_label' : 'Bit rate (kbps)',
+            'grid' : True
+            }
+        if calc_bitrate.a_max > par.bitrate_target:
+            to_plot = {'data' : maxrate, 'color' : 'k-', 'alpha' : 0.6}
+            y_val.append(to_plot)
+            to_plot = {'data' : targrate, 'color' : 'm--', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        to_plot = {'data' : calc_bitrate.a, 'color' : 'r-'}
+        y_val.append(to_plot)
+        #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            plot_br.plot(x_val, calc_bitrate.b, 'mo')
-        plot_br.plot(x_val, calc_bitrate.a, 'r-')
-        plot_br.grid()
-        plot_br.set_title('Instant bitrate (calculated from image sizes)')
-        plot_br.set_xlabel('Frame number')
-        plot_br.set_ylabel('Bit rate (kbps)')
-        plot_br.text(1.0, 1.01,
-            ('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (calc_bitrate.a_max,
-            br_over_pcent, br_fr_above_maxi, br_over_num)),
-            horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
-            transform=plot_br.transAxes)
+            to_plot = {'data' : calc_bitrate.b, 'color' : 'mo', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 2: #P-frame markers
+            to_plot = {'data' : calc_bitrate.p, 'color' : 'go', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        if par.frametype_markers & 4: #I-frame markers
+            to_plot = {'data' : calc_bitrate.i, 'color' : 'co', 'alpha' : 0.5}
+            y_val.append(to_plot)
+        #Draw custom bitrate plot
+        plot = self.plot_graph(params, x_val, y_val)
+        if self.plots < 0:
+            print "Error printing %s" % params.get('title', 'None')
+        else:
+            self.plots.append(plot)
+        #TODO: Handle linked text
+        #plot_br.text(1.0, 1.01,
+            #('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (calc_bitrate.a_max,
+            #br_over_pcent, br_fr_above_maxi, br_over_num)),
+            #horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
+            #transform=plot_br.transAxes)
 
         self.fig.tight_layout()
         self.fig.subplots_adjust(top=0.94)
