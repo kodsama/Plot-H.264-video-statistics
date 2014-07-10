@@ -26,7 +26,7 @@ class VideoParameters(object):
         self.display = False
         self.save = False
         self.frametype_markers = 0 #Markers to activate mask (uses IPB mask)
-        self.window = 0         #Window in seconds to use for computations
+        self.window = 1         #Window in seconds to use for computations
         self.create_out_dir = True
         self.good_to_get = False
         self.good_to_plot = False
@@ -252,7 +252,7 @@ class VideoParameters(object):
             print "It seems that the frametype_markers is not an int"
             self.frametype_markers = None
             return -1
-        if not 0 < value <= 7:
+        if not 0 <= value <= 7:
             print "frametype_markers provided is not realistic"
             print "Set the mask to mark frames in the plot (-m followed by):"
             print "IPB  Ixx  xPx  xxB  IPx  IxB  xPB  none"
@@ -348,8 +348,8 @@ class FolderOfVideos(VideoParameters):
         self.framerate = None
         self.display = False
         self.save = False
-        self.frametype_markers = 0        #Markers to activate mask (uses IPB mask)
-        self.window = 0         #Window in seconds to use for computations
+        self.frametype_markers = 0 #Markers to activate mask (uses IPB mask)
+        self.window = 1         #Window in seconds to use for computations
         self.create_out_dir = True
         self.bitrate_target = 50000
         self.gop_size = 30
