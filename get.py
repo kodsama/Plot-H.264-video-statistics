@@ -7,9 +7,9 @@ from os import path, chdir, rename, remove, devnull
 from io import open as iopen
 from subprocess import Popen
 from time import sleep
-from plot import PlotStats
-from common import list_files_in_dir, newest_file_in_path
 from params import VideoParameters, FolderOfVideos
+from glob import glob
+from time import ctime
 
 class GetStats(object):
     """
@@ -21,6 +21,23 @@ class GetStats(object):
         """
         return
 
+    def newest_file_in_path(self, root_path, file_reg):
+        """
+        Returns the path of the newest version of a file in root_path
+        The file is searched using the file_reg regular expression
+        """
+        got_file = None
+        for fname in glob(path.join(root_path, file_reg)):
+            if got_file is None:
+                got_file = path.join(root_path, fname)
+            else:
+                dup_file = path.join(root_path, fname)
+                time_file = ctime(path.getmtime(dup_file))
+                time_vstat = ctime(path.getmtime(got_file))
+                if time_file > time_vstat:
+                    #Replace old file by newest
+                    got_file = path.join(root_path, fname)
+        return got_file
 
     def get_vid(self, par):
         """
@@ -60,7 +77,6 @@ class GetStats(object):
 
         #Instantiate other objects
         wrap = Wrapper()
-        plot = PlotStats()
 
         #Rebase script to out_path (to save the vstat files in correct location)
         if par.out_file is not None:
@@ -83,7 +99,7 @@ class GetStats(object):
             result = 1 #1 means the video stats are supposed complete
 
         #Search vstat file of the video
-        vstat_file = newest_file_in_path(out_dir, 'vstats*')
+        vstat_file = self.newest_file_in_path(out_dir, 'vstats*')
 
         if vstat_file is None:
             print "ERROR: Can't find vstat file"

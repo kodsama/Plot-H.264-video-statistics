@@ -4,8 +4,6 @@
 Functions used by other parts of the project
 """
 from os import path, walk, remove
-from glob import glob
-from time import ctime
 
 def list_files_in_dir(root_path, filetypes):
     """
@@ -46,24 +44,6 @@ def delete_files_in_dir(root_path, filetypes):
         except OSError:
             pass
     return
-
-def newest_file_in_path(root_path, file_reg):
-    """
-    Returns the path of the newest version of a file in root_path
-    The file is searched using the file_reg regular expression
-    """
-    got_file = None
-    for fname in glob(path.join(root_path, file_reg)):
-        if got_file is None:
-            got_file = path.join(root_path, fname)
-        else:
-            dup_file = path.join(root_path, fname)
-            time_file = ctime(path.getmtime(dup_file))
-            time_vstat = ctime(path.getmtime(got_file))
-            if time_file > time_vstat:
-                #Replace old file by newest
-                got_file = path.join(root_path, fname)
-    return got_file
 
 def true_or_flase(arg):
     """
