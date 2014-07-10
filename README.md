@@ -19,8 +19,8 @@ Installation
 -----
 If you are running on Ubuntu/Debian just run the INSTALL.sh file as root
 
-    $ sudo chmod +x INSTALL.sh
-    $ ./INSTALL.sh
+    $ chmod +x INSTALL.sh
+    $ sudo ./INSTALL.sh
 
 If you use another linux distribution please feel free to have this script evolve
 

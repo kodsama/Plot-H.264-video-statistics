@@ -1,11 +1,10 @@
-#!/bin/sh
+#!/bin/bash
 
 # Installation script to ensure that every dependency is installed for this software.
 # Created to support debian/ubuntu distributions
 
 #List packet names per distribution
-APPS_DEBIAN="python python-matplotlib python-numpy mplayer"
-APPS_UBUNTU=$APPS_DEBIAN
+APPS_DEBIAN="mplayer python python-matplotlib python-matplotlib-data python-numpy"
 
 SEPARATOR="=============================="
 
@@ -56,16 +55,20 @@ else
 fi
 
 if [ "${OS}" = "Linux" ] ; then
-    if [ "${DIST}" == "Debian" ] ; then
+    if [ "$DIST" == "Debian" ] ; then
         echo $SEPARATOR ; echo "Update package list" ; echo $SEPARATOR
-        apt-get update
+#         apt-get update
         echo $SEPARATOR ; echo "Install packages" ; echo $SEPARATOR
-        apt-get install -y $APPS_DEBIAN
-    elif [ "${DIST}" == "Ubuntu" ] ; then
-        echo $SEPARATOR ; echo "Update package list" ; echo $SEPARATOR
-        apt-get update
-        echo $SEPARATOR ; echo "Install packages" ; echo $SEPARATOR
-        apt-get install -y $APPS_UBUNTU
+        for fname in $APPS_DEBIAN
+        do
+            PKG_OK=$(dpkg-query -W --showformat='${Status}\n' $fname | grep "installed")
+            if [ "" == "$PKG_OK" ]; then
+                echo "Installing $fname"
+                apt-get --force-yes --yes install $fname
+            else
+                echo "$fname seems already installed"
+            fi
+        done
     else
         echo $SEPARATOR ; echo "Unsupported OS"
         echo "Unable to handle ${OS}, maybe you can support it then ?"
@@ -73,7 +76,7 @@ if [ "${OS}" = "Linux" ] ; then
     fi
 fi
 
-if [ $(grep -c Unable $LOGFILE) -ne 0 ] ; then
+if [ $(grep -c Unable $LOGFILE) -ne 0 ] || [ $(grep -c /var/lib/dpkg/lock $LOGFILE) -ne 0 ] ; then
     echo $SEPARATOR ; echo "Installation FAILED !" ; echo $SEPARATOR
     echo "Please check INSTALL_failure.log"
     echo $SEPARATOR
