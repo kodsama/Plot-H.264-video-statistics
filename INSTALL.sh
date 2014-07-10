@@ -4,7 +4,23 @@
 # Created to support debian/ubuntu distributions
 
 #List packet names per distribution
-APPS_DEBIAN="python python-matplotlib python-numpy"
+APPS_DEBIAN="python python-matplotlib python-numpy mplayer"
+APPS_UBUNTU=$APPS_DEBIAN
+
+SEPARATOR="=============================="
+
+#root ?
+if [ "$UID" -ne 0 ] ; then
+    echo $SEPARATOR ; echo "Please run this installer as root" ; echo $SEPARATOR
+    exit
+fi
+
+#Setup logfile
+LOGFILE=INSTALL_failure.log
+mkfifo ${LOGFILE}.pipe
+tee < ${LOGFILE}.pipe $LOGFILE &
+exec &> ${LOGFILE}.pipe
+rm ${LOGFILE}.pipe
 
 #detect OS and linux distribution
 OS=`uname -s`
@@ -12,10 +28,6 @@ REV=`uname -r`
 VER=``
 MACH=`uname -m`
 
-GetVersionFromFile()
-{
-    VERSION=`cat $1 | tr "\n" ' ' | sed s/.*VERSION.*=\ // `
-}
 if [ "${OS}" = "Linux" ] ; then
     KERNEL=`uname -r`
     if [ -f /etc/redhat-release ] ; then
@@ -37,14 +49,36 @@ if [ "${OS}" = "Linux" ] ; then
         DIST="${DIST}[`cat /etc/UnitedLinux-release | tr "\n" ' ' | sed s/VERSION.*//`]"
     fi
     OSSTR="${OS} ${DIST} ${REV} (${PSUEDONAME} ${KERNEL} ${MACH})"
-    echo "Detected that we are in ${OSSTR}"
+    echo $SEPARATOR ; echo "Detected that we are in ${OSSTR}" ; echo $SEPARATOR
 else
-    echo "OS ${OS} not supported"
+    echo $SEPARATOR ; echo "OS ${OS} not supported" ; echo $SEPARATOR
+    exit
 fi
 
-if [ "${OS}" = "Linux" ] && [ "${DIST}" == "Debian" ] ; then
-    apt-get update
-    apt-get install -y $APPS_DEBIAN
+if [ "${OS}" = "Linux" ] ; then
+    if [ "${DIST}" == "Debian" ] ; then
+        echo $SEPARATOR ; echo "Update package list" ; echo $SEPARATOR
+        apt-get update
+        echo $SEPARATOR ; echo "Install packages" ; echo $SEPARATOR
+        apt-get install -y $APPS_DEBIAN
+    elif [ "${DIST}" == "Ubuntu" ] ; then
+        echo $SEPARATOR ; echo "Update package list" ; echo $SEPARATOR
+        apt-get update
+        echo $SEPARATOR ; echo "Install packages" ; echo $SEPARATOR
+        apt-get install -y $APPS_UBUNTU
+    else
+        echo $SEPARATOR ; echo "Unsupported OS"
+        echo "Unable to handle ${OS}, maybe you can support it then ?"
+        echo $SEPARATOR
+    fi
 fi
 
-echo "====== Installation DONE !======"
+if [ $(grep -c Unable $LOGFILE) -ne 0 ] ; then
+    echo $SEPARATOR ; echo "Installation FAILED !" ; echo $SEPARATOR
+    echo "Please check INSTALL_failure.log"
+    echo $SEPARATOR
+else
+    echo $SEPARATOR ; echo "Installation DONE !" ; echo $SEPARATOR
+    rm -f INSTALL_failure.log
+fi
+exit
