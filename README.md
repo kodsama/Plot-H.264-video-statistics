@@ -50,3 +50,11 @@ Files
 * INSTALL.sh : installation shell script (installs dependencies)
 * README.md : this file, contains the readme
 * LICENSE : contains the licensing information
+
+Dependencies
+-----
+
+* mplayer (>= 1.0 and < 2.0)
+* python (>= 2.6 and < 3.0)
+* python-matplotlib
+* python-numpy
