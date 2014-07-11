@@ -5,10 +5,12 @@ Gets data from a video (most likely H.264 stream) using mplayer and plots it
 """
 import argparse
 from os import path, remove
-from get import GetStats
-from plot import PlotStats
 from params import VideoParameters, FolderOfVideos
 from common import delete_files_in_dir
+import get
+import plot
+#Import possible plugins
+from plugins import *
 
 def handle_direct_call():
     """
@@ -18,7 +20,6 @@ def handle_direct_call():
     if not isinstance(arg_dict, dict):
         return -1
     video_stat_plot(arg_dict)
-
 
 def parse_arguments():
     """
@@ -90,9 +91,6 @@ def video_stat_plot(args):
     else:
         print("Path/File doesn't exist !")
         return -1
-
-    get = GetStats()
-    plot = PlotStats()
 
     ret = get.get_vid(vid_properties)
     if ret is None:

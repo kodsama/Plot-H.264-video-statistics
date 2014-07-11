@@ -6,6 +6,8 @@ Functions parameter object
 from os import path, mkdir
 from common import list_files_in_dir
 import unittest
+#Import possible plugins
+from plugins import *
 
 class VideoParameters(object):
     """

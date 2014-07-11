@@ -5,6 +5,8 @@ Functions used by other parts of the project
 """
 from os import path, walk, remove
 import unittest
+#Import possible plugins
+from plugins import *
 
 def list_files_in_dir(root_path, filetypes):
     """

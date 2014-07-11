@@ -8,6 +8,8 @@ from numpy import average, amin, amax, count_nonzero, nan
 from matplotlib import pyplot as plt
 from matplotlib import mlab as mlab
 from params import VideoParameters, FolderOfVideos
+#Import possible plugins
+from plugins import *
 
 class PerFrameTypeData(object):
     """
