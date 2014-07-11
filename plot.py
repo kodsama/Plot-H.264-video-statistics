@@ -215,7 +215,7 @@ class PlotStats(object):
             return -1
         return ret
 
-    def plot_graph(self, params, x_val, y_val):
+    def plot_graph(self, params, x_val, y_val, texts):
         """
         Plot graph with data, returns the pointer to the plot
         Input:
@@ -226,6 +226,9 @@ class PlotStats(object):
                     format: 1D array
             y_val: y axis data (list of arrays and attached parameters)
                     format: list of 1D array(s) (same length as x_val)
+                            attached dictionnary with parameters
+            texts: texts data (list of arrays and attached parameters)
+                    format: list of texts
                             attached dictionnary with parameters
             Note: The last graph in the list will be drawn last so on top
         Output:
@@ -271,13 +274,13 @@ class PlotStats(object):
             print "Expected a list ! not a %s" % type(y_val)
             return -1
         #Plot everything we want
-        for val in (y_val):
+        for val in y_val:
             if not isinstance(val, dict):
                 print "Expected a dictionary ! not a %s" % type(val)
-                break
+                continue
             if len(val.get('data', 0)) != len(x_val):
                 print "Invalid val size (x:%d, y:%d)" % (len(x_val), len(val))
-                break
+                continue
 
             #Create plot
             graph.plot(x_val, val.get('data'),
@@ -288,6 +291,22 @@ class PlotStats(object):
                 graph.fill_between(x_val, val.get('data'),
                                    facecolor=val.get('fill_color', 'k'),
                                    alpha=val.get('fill_alpha', 1.0))
+        #Add texts
+        if texts and isinstance(texts, list):
+            for txt in texts:
+                if not isinstance(txt, dict):
+                    print "Expected a dictionary ! not a %s" % type(txt)
+                    continue
+                if txt.get('text') and len(txt.get('text')) > 0:
+                    graph.text(txt.get('x_pos', 1.0), txt.get('y_pos', 1.0),
+                        txt.get('text'), 
+                        horizontalalignment=txt.get('align','right'),
+                        color=txt.get('align','black'),
+                        fontsize=txt.get('size',10),
+                        alpha=txt.get('alpha',1.0),
+                        transform=graph.transAxes)
+                else:
+                    print "this string doesn't contain any text ?!"
         return graph
 
     def plot_single_vid_stats(self, par):
@@ -375,16 +394,21 @@ class PlotStats(object):
         if par.frametype_markers & 4: #I-frame markers
             to_plot = {'data' : data.qp.i, 'color' : 'co', 'alpha' : 0.5}
             y_val.append(to_plot)
+        #Add linked text
+        text = []
+        text.append({
+            'x_pos' : 1.0,
+            'y_pos' : 1.01,
+            'size' : 12,
+            'alpha' : 0.8,
+            'text' : 'QP average: %d' % (data.qp.a_ave)
+            })
         #Draw QP plot
-        plot = self.plot_graph(params, x_val, y_val)
+        plot = self.plot_graph(params, x_val, y_val, text)
         if self.plots < 0:
             print "Error printing %s" % params.get('title', 'None')
         else:
             self.plots.append(plot)
-        #TODO: Handle linked text
-        #plot_qp.text(1.0, 1.01, 'QP average: %d' % (data.qp.a_ave),
-            #horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
-            #transform=plot_qp.transAxes)
 
         #Create Mplayer provided bitrate data
         y_val = []
@@ -415,18 +439,22 @@ class PlotStats(object):
         if par.frametype_markers & 4: #I-frame markers
             to_plot = {'data' : data.mplay_br.i, 'color' : 'co', 'alpha' : 0.5}
             y_val.append(to_plot)
+        #Add linked text
+        text = []
+        text.append({
+            'x_pos' : 1.0,
+            'y_pos' : 1.01,
+            'size' : 12,
+            'alpha' : 0.8,
+            'text' : 'Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (data.mplay_br.a_max,
+                     mplay_over_pcent, mplay_fr_over_max, mplay_over_num)
+            })
         #Draw Mplayer provided bitrate plot
-        plot = self.plot_graph(params, x_val, y_val)
+        plot = self.plot_graph(params, x_val, y_val, text)
         if self.plots < 0:
             print "Error printing %s" % params.get('title', 'None')
         else:
             self.plots.append(plot)
-        #TODO: Handle linked text
-        #plot_mplay_br.text(1.0, 1.01,
-            #('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (data.mplay_br.a_max,
-            #mplay_over_pcent, mplay_fr_over_max, mplay_over_num)),
-            #horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
-            #transform=plot_mplay_br.transAxes)
 
         #Create size data
         y_val = []
@@ -438,11 +466,6 @@ class PlotStats(object):
             'y_label' : 'Size (bits)',
             'grid' : True
             }
-        if data.size.a_max > par.bitrate_target:
-            to_plot = {'data' : maxrate, 'color' : 'k-', 'alpha' : 0.6}
-            y_val.append(to_plot)
-            to_plot = {'data' : targrate, 'color' : 'm--', 'alpha' : 0.5}
-            y_val.append(to_plot)
         to_plot = {
             'data' : data.size.a,
             'color' : 'b-',
@@ -461,7 +484,7 @@ class PlotStats(object):
             to_plot = {'data' : data.size.i, 'color' : 'co', 'alpha' : 0.5}
             y_val.append(to_plot)
         #Draw size plot
-        plot = self.plot_graph(params, x_val, y_val)
+        plot = self.plot_graph(params, x_val, y_val, None)
         if self.plots < 0:
             print "Error printing %s" % params.get('title', 'None')
         else:
@@ -506,7 +529,7 @@ class PlotStats(object):
             to_plot = {'data' : data.ave_br.i, 'color' : 'co', 'alpha' : 0.5}
             y_val.append(to_plot)
         #Draw Mplayer average plot
-        plot = self.plot_graph(params, x_val, y_val)
+        plot = self.plot_graph(params, x_val, y_val, None)
         if self.plots < 0:
             print "Error printing %s" % params.get('title', 'None')
         else:
@@ -541,18 +564,22 @@ class PlotStats(object):
         if par.frametype_markers & 4: #I-frame markers
             to_plot = {'data' : calc_bitrate.i, 'color' : 'co', 'alpha' : 0.5}
             y_val.append(to_plot)
+        #Add linked text
+        text = []
+        text.append({
+            'x_pos' : 1.0,
+            'y_pos' : 1.01,
+            'size' : 12,
+            'alpha' : 0.8,
+            'text' : 'Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (calc_bitrate.a_max,
+                     br_over_pcent, br_fr_above_maxi, br_over_num)
+            })
         #Draw custom bitrate plot
-        plot = self.plot_graph(params, x_val, y_val)
+        plot = self.plot_graph(params, x_val, y_val, text)
         if self.plots < 0:
             print "Error printing %s" % params.get('title', 'None')
         else:
             self.plots.append(plot)
-        #TODO: Handle linked text
-        #plot_br.text(1.0, 1.01,
-            #('Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (calc_bitrate.a_max,
-            #br_over_pcent, br_fr_above_maxi, br_over_num)),
-            #horizontalalignment='right', color='black', fontsize=12, alpha=0.8,
-            #transform=plot_br.transAxes)
 
         self.fig.tight_layout()
         self.fig.subplots_adjust(top=0.94)
