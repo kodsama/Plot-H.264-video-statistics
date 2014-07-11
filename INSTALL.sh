@@ -61,7 +61,7 @@ if [ "${OS}" = "Linux" ] ; then
         echo $SEPARATOR ; echo "Install packages" ; echo $SEPARATOR
         for fname in $APPS_DEBIAN
         do
-            PKG_OK=$(dpkg-query -W --showformat='${Status}\n' $fname | grep "installed")
+            PKG_OK=$(dpkg-query -W --showformat='${Status}\n' '$fname' | grep "installed")
             if [ "" == "$PKG_OK" ]; then
                 echo "Installing $fname"
                 apt-get --force-yes --yes install $fname
