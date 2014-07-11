@@ -11,48 +11,61 @@ from params import VideoParameters, FolderOfVideos
 
 class PerFrameTypeData(object):
     """
+    Contains frame type arrays
+    """
+    def __init__(self):
+        self.uframe = [] #Data for all frame types (unspecified)
+        self.iframe = [] #Data for I-frames only (contains nan if not I-frame)
+        self.pframe = [] #Data for P-frames only (contains nan if not P-frame)
+        self.bframe = [] #Data for B-frames only (contains nan if not B-frame)
+
+class PerFrameTypeStats(object):
+    """
+    Contains statistics per frame type
+    """
+    def __init__(self):
+        self.uframe = 0 #Data for all frame types (unspecified)
+        self.iframe = 0 #Data for I-frames only (contains nan if not I-frame)
+        self.pframe = 0 #Data for P-frames only (contains nan if not P-frame)
+        self.bframe = 0 #Data for B-frames only (contains nan if not B-frame)
+
+class PerFrameData(object):
+    """
     Contains the statistics per frame type
     """
     def __init__(self):
-        self.a = [] #Data for all frame types
-        self.i = [] #Data for I-frames only (contains 0 if not of that type)
-        self.p = [] #Data for P-frames only (contains 0 if not of that type)
-        self.b = [] #Data for B-frames only (contains 0 if not of that type)
-        self.a_min = -1 #Minimum found for these values
-        self.a_ave = -1  #Average found for these values
-        self.a_max = -1 #Maximum found for these values
-        self.i_min = -1 #Minimum found for I-frame values
-        self.i_ave = -1  #Average found for I-frame values
-        self.i_max = -1 #Maximum found for I-frame values
-        self.p_min = -1 #Minimum found for P-frame values
-        self.p_ave = -1  #Average found for P-frame values
-        self.p_max = -1 #Maximum found for P-frame values
-        self.b_min = -1 #Minimum found for B-frame values
-        self.b_ave = -1  #Average found for B-frame values
-        self.b_max = -1 #Maximum found for B-frame values
+        self.frames = PerFrameTypeData() #Data for all frame types
+        self.mini = PerFrameTypeStats()
+        self.ave = PerFrameTypeStats()
+        self.maxi = PerFrameTypeStats()
 
     def find_margins(self):
         """
         Finds min, max and average of available data
         """
-        self.a_min = amin(self.a)
-        self.a_ave = average(self.a)
-        self.a_max = amax(self.a)
-        self.i_min = amin(self.i)
-        self.i_ave = average(self.i)
-        self.i_max = amax(self.i)
-        self.p_min = amin(self.p)
-        self.p_ave = average(self.p)
-        self.p_max = amax(self.p)
-        self.b_min = amin(self.b)
-        self.b_ave = average(self.b)
-        self.b_max = amax(self.b)
+        #All frames
+        self.mini.uframe = amin(self.frames.uframe)
+        self.ave.uframe = average(self.frames.uframe)
+        self.maxi.uframe = amax(self.frames.uframe)
+        #I-frames
+        self.mini.iframe = amin(self.frames.iframe)
+        self.ave.iframe = average(self.frames.iframe)
+        self.maxi.iframe = amax(self.frames.iframe)
+        #P-frames
+        self.mini.pframe = amin(self.frames.pframe)
+        self.ave.pframe = average(self.frames.pframe)
+        self.maxi.pframe = amax(self.frames.pframe)
+        #B-frames
+        self.mini.bframe = amin(self.frames.bframe)
+        self.ave.bframe = average(self.frames.bframe)
+        self.maxi.bframe = amax(self.frames.bframe)
 
     def val_between_thr(self, low_thr, high_thr):
         """
         Returns the number of values which are between thresholds
         """
-        return count_nonzero((low_thr < self.a) & (self.a < high_thr))
+        return count_nonzero((low_thr < self.frames.uframe) &
+                             (self.frames.uframe < high_thr))
 
 class MplayerParser(object):
     """
@@ -60,10 +73,10 @@ class MplayerParser(object):
     """
     def __init__(self):
         self.frames = 1
-        self.qp = PerFrameTypeData()
-        self.size = PerFrameTypeData()
-        self.mplay_br = PerFrameTypeData()
-        self.ave_br = PerFrameTypeData()
+        self.qp = PerFrameData()
+        self.size = PerFrameData()
+        self.mplay_br = PerFrameData()
+        self.ave_br = PerFrameData()
 
     def save_by_type(self, data, typ, datapertype):
         """
@@ -72,20 +85,20 @@ class MplayerParser(object):
         default = nan
         value = int(data)
         if typ == 'I':
-            datapertype.a.append(value)
-            datapertype.i.append(value)
-            datapertype.p.append(default)
-            datapertype.b.append(default)
+            datapertype.frames.uframe.append(value)
+            datapertype.frames.iframe.append(value)
+            datapertype.frames.pframe.append(default)
+            datapertype.frames.bframe.append(default)
         elif typ == 'P':
-            datapertype.a.append(value)
-            datapertype.i.append(default)
-            datapertype.p.append(value)
-            datapertype.b.append(default)
+            datapertype.frames.uframe.append(value)
+            datapertype.frames.iframe.append(default)
+            datapertype.frames.pframe.append(value)
+            datapertype.frames.bframe.append(default)
         elif typ == 'B':
-            datapertype.a.append(value)
-            datapertype.i.append(default)
-            datapertype.p.append(default)
-            datapertype.b.append(value)
+            datapertype.frames.uframe.append(value)
+            datapertype.frames.iframe.append(default)
+            datapertype.frames.pframe.append(default)
+            datapertype.frames.bframe.append(value)
         else:
             return -1
         return 0
@@ -111,19 +124,19 @@ class MplayerParser(object):
             sec_ave = 0
             #Sum data
             for prev in range (0, goback):
-                if y.a[fr-prev] != 'nan':
-                    sec_ave += y.a[fr-prev]
+                if y.frames.uframe[fr-prev] != 'nan':
+                    sec_ave += y.frames.uframe[fr-prev]
             #Scale if requested
             sec_ave = (sec_ave * mult) / div
             #Get the per second average (accurate only when full window)
             sec_ave /= seconds
 
             #Simulate frame type
-            if y.i[fr] is not nan:
+            if y.frames.iframe[fr] is not nan:
                 self.save_by_type(sec_ave, 'I', out)
-            elif y.p[fr] is not nan:
+            elif y.frames.pframe[fr] is not nan:
                 self.save_by_type(sec_ave, 'P', out)
-            elif y.b[fr] is not nan:
+            elif y.frames.bframe[fr] is not nan:
                 self.save_by_type(sec_ave, 'B', out)
         return 0
 
@@ -274,7 +287,7 @@ class PlotStats(object):
         if y_val is None or not isinstance(y_val, list):
             print "Expected a list ! not a %s" % type(y_val)
             return -1
-        #Plot everything we want
+        #Plot everything available data for this graph
         for val in y_val:
             if not isinstance(val, dict):
                 print "Expected a dictionary ! not a %s" % type(val)
@@ -349,7 +362,7 @@ class PlotStats(object):
         targ = par.bitrate_target*0.95
         maxrate = [par.bitrate_target for fr in x_val]
         targrate = [targ for fr in x_val]
-        calc_bitrate = PerFrameTypeData()
+        calc_bitrate = PerFrameData()
 
         data.compute_average(calc_bitrate, x_val, data.size,
                              par.framerate, par.window, 8, 1024)
@@ -358,10 +371,10 @@ class PlotStats(object):
         br_fr_above_maxi = calc_bitrate.val_between_thr(0, par.bitrate_target)
         mplay_fr_over_max = data.mplay_br.val_between_thr(0, par.bitrate_target)
 
-        br_over_pcent = (calc_bitrate.a_max - par.bitrate_target) * 100
+        br_over_pcent = (calc_bitrate.maxi.uframe - par.bitrate_target) *100
         br_over_pcent /= par.bitrate_target
         br_over_num = br_fr_above_maxi * 100 / data.frames
-        mplay_over_pcent = (data.mplay_br.a_max - par.bitrate_target) * 100
+        mplay_over_pcent = (data.mplay_br.maxi.uframe - par.bitrate_target) *100
         mplay_over_pcent /= par.bitrate_target
         mplay_over_num = mplay_fr_over_max * 100 / data.frames
 
@@ -379,21 +392,36 @@ class PlotStats(object):
             'title' : 'QP values',
             'x_label' : 'Frame number',
             'y_label' : 'QP values',
-            'lim_min' : data.qp.a_min-0.5,
-            'lim_max' : data.qp.a_max+0.5,
+            'lim_min' : data.qp.mini.uframe-0.5,
+            'lim_max' : data.qp.maxi.uframe+0.5,
             'grid' : True
             }
-        to_plot = {'data' : data.qp.a, 'color' : 'b-', 'alpha' : 1.0}
+        to_plot = {
+            'data' : data.qp.frames.uframe,
+            'color' : 'b-',
+            'alpha' : 1.0
+            }
         y_val.append(to_plot)
         #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            to_plot = {'data' : data.qp.b, 'color' : 'mo', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.qp.frames.bframe,
+                'color' : 'co',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         if par.frametype_markers & 2: #P-frame markers
-            to_plot = {'data' : data.qp.p, 'color' : 'go', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.qp.frames.pframe,
+                'color' : 'go',
+                'alpha' : 0.5}
             y_val.append(to_plot)
         if par.frametype_markers & 4: #I-frame markers
-            to_plot = {'data' : data.qp.i, 'color' : 'co', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.qp.frames.iframe,
+                'color' : 'mo',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         #Add linked text
         text = []
@@ -402,7 +430,7 @@ class PlotStats(object):
             'y_pos' : 1.01,
             'size' : 12,
             'alpha' : 0.8,
-            'text' : 'QP average: %d' % (data.qp.a_ave)
+            'text' : 'QP average: %d' % (data.qp.ave.uframe)
             })
         #Draw QP plot
         plot = self.plot_graph(params, x_val, y_val, text)
@@ -423,22 +451,45 @@ class PlotStats(object):
             'y_label' : 'Bit rate (kbps)',
             'grid' : True
             }
-        if data.mplay_br.a_max > par.bitrate_target:
-            to_plot = {'data' : maxrate, 'color' : 'k-', 'alpha' : 0.6}
+        if data.mplay_br.maxi.uframe > par.bitrate_target:
+            to_plot = {
+                'data' : maxrate,
+                'color' : 'k-',
+                'alpha' : 0.6
+                }
             y_val.append(to_plot)
-            to_plot = {'data' : targrate, 'color' : 'm--', 'alpha' : 0.5}
+            to_plot = {
+                'data' : targrate,
+                'color' : 'm--',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
-        to_plot = {'data' : data.mplay_br.a, 'color' : 'r-'}
+        to_plot = {
+            'data' : data.mplay_br.frames.uframe,
+            'color' : 'r-'
+            }
         y_val.append(to_plot)
         #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            to_plot = {'data' : data.mplay_br.b, 'color' : 'mo', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.mplay_br.frames.bframe,
+                'color' : 'co',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         if par.frametype_markers & 2: #P-frame markers
-            to_plot = {'data' : data.mplay_br.p, 'color' : 'go', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.mplay_br.frames.pframe,
+                'color' : 'go',
+                'alpha' : 0.5
+            }
             y_val.append(to_plot)
         if par.frametype_markers & 4: #I-frame markers
-            to_plot = {'data' : data.mplay_br.i, 'color' : 'co', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.mplay_br.frames.iframe,
+                'color' : 'mo',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         #Add linked text
         text = []
@@ -447,7 +498,7 @@ class PlotStats(object):
             'y_pos' : 1.01,
             'size' : 12,
             'alpha' : 0.8,
-            'text' : 'Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (data.mplay_br.a_max,
+            'text' : 'Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (data.mplay_br.maxi.uframe,
                      mplay_over_pcent, mplay_fr_over_max, mplay_over_num)
             })
         #Draw Mplayer provided bitrate plot
@@ -468,7 +519,7 @@ class PlotStats(object):
             'grid' : True
             }
         to_plot = {
-            'data' : data.size.a,
+            'data' : data.size.frames.uframe,
             'color' : 'b-',
             'fill_color' : 'b',
             'fill_alpha' : 0.5
@@ -476,13 +527,25 @@ class PlotStats(object):
         y_val.append(to_plot)
         #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            to_plot = {'data' : data.size.b, 'color' : 'mo', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.size.frames.bframe,
+                'color' : 'co',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         if par.frametype_markers & 2: #P-frame markers
-            to_plot = {'data' : data.size.p, 'color' : 'go', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.size.frames.pframe,
+                'color' : 'go',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         if par.frametype_markers & 4: #I-frame markers
-            to_plot = {'data' : data.size.i, 'color' : 'co', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.size.frames.iframe,
+                'color' : 'mo',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         #Draw size plot
         plot = self.plot_graph(params, x_val, y_val, None)
@@ -503,17 +566,25 @@ class PlotStats(object):
             'y_label' : 'Bit rate (kbps)',
             'grid' : True
             }
-        high_val = data.ave_br.a_ave + 0.25 * data.ave_br.a_ave
-        if high_val < data.ave_br.a_max:
+        high_val = data.ave_br.ave.uframe + 0.25 * data.ave_br.ave.uframe
+        if high_val < data.ave_br.maxi.uframe:
             params['limit_min'] = 0
             params['limit_max'] = high_val
-        if data.ave_br.a_max > par.bitrate_target:
-            to_plot = {'data' : maxrate, 'color' : 'k-', 'alpha' : 0.6}
+        if data.ave_br.maxi.uframe > par.bitrate_target:
+            to_plot = {
+                'data' : maxrate,
+                'color' : 'k-',
+                'alpha' : 0.6
+                }
             y_val.append(to_plot)
-            to_plot = {'data' : targrate, 'color' : 'm--', 'alpha' : 0.5}
+            to_plot = {
+                'data' : targrate,
+                'color' : 'm--',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         to_plot = {
-            'data' : data.ave_br.a,
+            'data' : data.ave_br.frames.uframe,
             'color' : 'y-',
             'fill_color' : 'y',
             'fill_alpha' : 0.5
@@ -521,13 +592,25 @@ class PlotStats(object):
         y_val.append(to_plot)
         #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            to_plot = {'data' : data.ave_br.b, 'color' : 'mo', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.ave_br.frames.bframe,
+                'color' : 'co',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         if par.frametype_markers & 2: #P-frame markers
-            to_plot = {'data' : data.ave_br.p, 'color' : 'go', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.ave_br.frames.pframe,
+                'color' : 'go',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         if par.frametype_markers & 4: #I-frame markers
-            to_plot = {'data' : data.ave_br.i, 'color' : 'co', 'alpha' : 0.5}
+            to_plot = {
+                'data' : data.ave_br.frames.iframe,
+                'color' : 'mo',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         #Draw Mplayer average plot
         plot = self.plot_graph(params, x_val, y_val, None)
@@ -548,22 +631,45 @@ class PlotStats(object):
             'y_label' : 'Bit rate (kbps)',
             'grid' : True
             }
-        if calc_bitrate.a_max > par.bitrate_target:
-            to_plot = {'data' : maxrate, 'color' : 'k-', 'alpha' : 0.6}
+        if calc_bitrate.maxi.uframe > par.bitrate_target:
+            to_plot = {
+                'data' : maxrate,
+                'color' : 'k-',
+                'alpha' : 0.6
+                }
             y_val.append(to_plot)
-            to_plot = {'data' : targrate, 'color' : 'm--', 'alpha' : 0.5}
+            to_plot = {
+                'data' : targrate,
+                'color' : 'm--',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
-        to_plot = {'data' : calc_bitrate.a, 'color' : 'r-'}
+        to_plot = {
+            'data' : calc_bitrate.frames.uframe,
+            'color' : 'r-'
+            }
         y_val.append(to_plot)
         #Create markers data (if needed)
         if par.frametype_markers & 1: #B-frame markers
-            to_plot = {'data' : calc_bitrate.b, 'color' : 'mo', 'alpha' : 0.5}
+            to_plot = {
+                'data' : calc_bitrate.frames.bframe,
+                'color' : 'co',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         if par.frametype_markers & 2: #P-frame markers
-            to_plot = {'data' : calc_bitrate.p, 'color' : 'go', 'alpha' : 0.5}
+            to_plot = {
+                'data' : calc_bitrate.frames.pframe,
+                'color' : 'go',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         if par.frametype_markers & 4: #I-frame markers
-            to_plot = {'data' : calc_bitrate.i, 'color' : 'co', 'alpha' : 0.5}
+            to_plot = {
+                'data' : calc_bitrate.frames.iframe,
+                'color' : 'mo',
+                'alpha' : 0.5
+                }
             y_val.append(to_plot)
         #Add linked text
         text = []
@@ -572,7 +678,7 @@ class PlotStats(object):
             'y_pos' : 1.01,
             'size' : 12,
             'alpha' : 0.8,
-            'text' : 'Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (calc_bitrate.a_max,
+            'text' : 'Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (calc_bitrate.maxi.uframe,
                      br_over_pcent, br_fr_above_maxi, br_over_num)
             })
         #Draw custom bitrate plot
