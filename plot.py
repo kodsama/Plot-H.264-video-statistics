@@ -299,7 +299,7 @@ class PlotStats(object):
             #Create plot
             graph.plot(x_val, val.get('data'),
                        val.get('color', 'k'),
-                       alpha=val.get('alpha', '1.0'))
+                       alpha=val.get('alpha', 1.0))
             #Add filling ?
             if (val.get('fill_color') or val.get('fill_alpha')):
                 graph.fill_between(x_val, val.get('data'),
@@ -315,9 +315,9 @@ class PlotStats(object):
                     graph.text(txt.get('x_pos', 1.0), txt.get('y_pos', 1.0),
                         txt.get('text'),
                         horizontalalignment=txt.get('align','right'),
-                        color=txt.get('align','black'),
+                        color=txt.get('color','black'),
                         fontsize=txt.get('size',10),
-                        alpha=txt.get('alpha',1.0),
+                        alpha=txt.get('alpha', 1.0),
                         transform=graph.transAxes)
                 else:
                     print "this string doesn't contain any text ?!"
