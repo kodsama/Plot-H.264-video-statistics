@@ -138,6 +138,7 @@ class Wrapper(object):
         args.append("mplayer -speed 100")
         args.append("-lavdopts vstats") #Create stats file
         args.append("-vo null") #Don't display video
+        args.append("-nosound") #Don't play sound
         args.append("-fps %d" % fps) #Set framerate of the video
         args.append("\"%s\"" % (in_file))
 
