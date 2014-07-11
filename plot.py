@@ -249,8 +249,9 @@ class PlotStats(object):
             return -1
 
         if params.get('rowspan') and params.get('colspan'):
-            graph = plt.subplot2grid((params.get('x_pos'), params.get('y_pos')),
-                                        colspan=params.get('colspan'), rowspan=params.get('rowspan'))
+            graph = plt.subplot2grid(params.get('x_pos'), params.get('y_pos'),
+                                     colspan=params.get('colspan'),
+                                     rowspan=params.get('rowspan'))
         else:
             graph = plt.subplot2grid(params.get('x_pos'), params.get('y_pos'))
 
@@ -415,8 +416,8 @@ class PlotStats(object):
         params = {
             'x_pos' : (4, 2),
             'y_pos' : (1, 0),
-            #'colspan' : 2, #TODO
-            #'rowspan' : 1, #TODO
+            'colspan' : 2,
+            'rowspan' : 1,
             'title' : 'Instant bitrate (from mplayer)',
             'x_label' : 'Frame number',
             'y_label' : 'Bit rate (kbps)',
@@ -495,8 +496,8 @@ class PlotStats(object):
         params = {
             'x_pos' : (4, 2),
             'y_pos' : (2, 0),
-            #'colspan' : 2, #TODO
-            #'rowspan' : 1, #TODO
+            'colspan' : 2,
+            'rowspan' : 1,
             'title' : 'Average bitrate (from mplayer)',
             'x_label' : 'Frame number',
             'y_label' : 'Bit rate (kbps)',
@@ -540,8 +541,8 @@ class PlotStats(object):
         params = {
             'x_pos' : (4, 2),
             'y_pos' : (0, 0),
-            #'colspan' : 2, #TODO
-            #'rowspan' : 1, #TODO
+            'colspan' : 2,
+            'rowspan' : 1,
             'title' : 'Instant bitrate (calculated from image sizes)',
             'x_label' : 'Frame number',
             'y_label' : 'Bit rate (kbps)',
