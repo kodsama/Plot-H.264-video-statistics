@@ -266,9 +266,9 @@ class PlotStats(object):
             graph.set_xlabel(params.get('x_label'))
         if params.get('y_label'):
             graph.set_xlabel(params.get('y_label'))
-	#Add grid ?
-	if params.get('grid'):
-	    graph.grid()
+        #Add grid ?
+        if params.get('grid'):
+            graph.grid()
 
         #Check that we have a list of dictionnaries
         if y_val is None or not isinstance(y_val, list):
@@ -293,14 +293,14 @@ class PlotStats(object):
                                    facecolor=val.get('fill_color', 'k'),
                                    alpha=val.get('fill_alpha', 1.0))
         #Add texts
-        if texts and isinstance(texts, list):
+        if texts is not None and isinstance(texts, list):
             for txt in texts:
                 if not isinstance(txt, dict):
                     print "Expected a dictionary ! not a %s" % type(txt)
                     continue
                 if txt.get('text') and len(txt.get('text')) > 0:
                     graph.text(txt.get('x_pos', 1.0), txt.get('y_pos', 1.0),
-                        txt.get('text'), 
+                        txt.get('text'),
                         horizontalalignment=txt.get('align','right'),
                         color=txt.get('align','black'),
                         fontsize=txt.get('size',10),
@@ -337,9 +337,9 @@ class PlotStats(object):
         filename = path.splitext(path.basename(par.stat_file))[0]
         test_str = []
         test_str.append("Video: %s" % filename)
-        test_str.append("                     maximum bitrate:%s" % par.bitrate_target)
-        test_str.append("                     gop:%s" % par.gop_size)
-        test_str.append("                     framerate:%s" % par.framerate)
+        test_str.append("              maximum bitrate:%s" % par.bitrate_target)
+        test_str.append("              gop:%s" % par.gop_size)
+        test_str.append("              framerate:%s" % par.framerate)
         test_str = ''.join(test_str)
 
         #
