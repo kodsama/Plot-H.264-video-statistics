@@ -135,7 +135,10 @@ class VideoParameters(object):
         """
         Check and set the output file path
         """
-        string = path.abspath(string)
+        if string is not None:
+            string = path.abspath(string)
+        else: #No output option, use run directory as output
+            string = path.dirname(path.abspath(__file__))
 
         #If we provided a file, get the path out
         if path.isfile(string):
