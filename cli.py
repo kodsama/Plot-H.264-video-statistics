@@ -6,11 +6,9 @@ Gets data from a video (most likely H.264 stream) using mplayer and plots it
 import argparse
 from os import path, remove
 from params import VideoParameters, FolderOfVideos
-from common import delete_files_in_dir
+from common import delete_files_in_dir, loadModules
 import get
 import plot
-#Import possible plugins
-from plugins import *
 
 def handle_direct_call():
     """
@@ -82,7 +80,11 @@ def video_stat_plot(args):
     """
     Calls the functions for plotting the video statistics
     """
+    # Load used plugins
     args['software'] = 'mplayer'
+    plugins = loadModules(args['software'])
+
+    #Check parameters
     if path.isfile(args['in_path']):
         args['in_file'] = args['in_path']
         vid_properties = VideoParameters(args)

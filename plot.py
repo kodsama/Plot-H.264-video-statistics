@@ -8,8 +8,7 @@ from numpy import average, amin, amax, count_nonzero, nan
 from matplotlib import pyplot as plt
 from matplotlib import mlab
 from params import VideoParameters, FolderOfVideos
-#Import possible plugins
-from plugins import *
+#TODO: Import only specified modules and change name of it to generic
 
 def plot_single_vid_stats(par):
     """
@@ -269,7 +268,7 @@ def plot_single_vid_stats(par):
     if high_val < data.ave_br.maxi.uframe:
         params['limit_min'] = 0
         params['limit_max'] = high_val
-    if calc_bitrate.maxi.uframe > par.bitrate_target:
+    if data.ave_br.maxi.uframe > par.bitrate_target:
         to_plot = {
             'data' : maxrate,
             'color' : 'k-',
@@ -283,12 +282,6 @@ def plot_single_vid_stats(par):
             }
         y_val.append(to_plot)
         to_plot = {
-            'data' : targrate,
-            'color' : 'm--',
-            'alpha' : 0.5
-            }
-        y_val.append(to_plot)
-    to_plot = {
         'data' : data.ave_br.frames.uframe,
         'color' : 'y-',
         'fill_color' : 'y',

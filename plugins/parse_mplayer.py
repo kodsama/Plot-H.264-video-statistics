@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 """
-Python script that plots video data from mplayer
+Python plugin that parses a mplayer vstat file
 """
 from os import path
 from numpy import average, count_nonzero, nan

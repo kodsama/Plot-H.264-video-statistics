@@ -1,14 +1,14 @@
 #!/usr/bin/env python
 # coding: utf-8
 """
-Gets data from a video (most likely H.264 stream) using mplayer and plots it
+Gets data from a video (most likely H.264 stream) using mplayer
 """
 from os import path, remove, devnull
 from io import open as iopen
 from subprocess import Popen
 from time import sleep
 
-def get_stat_file(in_file, out_path, fps):
+def get(in_file, out_path, fps):
     """
     Calls mplayer to play video with vstats activated
     to create a statistics file to be parsed for plotting

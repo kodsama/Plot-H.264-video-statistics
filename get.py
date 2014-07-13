@@ -11,8 +11,7 @@ from params import VideoParameters, FolderOfVideos
 from glob import glob
 from time import ctime
 import unittest
-#Import possible plugins
-from plugins import *
+#TODO: Import only specified modules and change name of it to generic
 
 def newest_file_in_path(root_path, file_reg):
     """
@@ -80,7 +79,7 @@ def get_single_vid(par):
         out_dir = path.dirname(path.realpath(__file__))
     chdir(out_dir)
 
-    if get_mplayer.get_stat_file(par.in_file, out_dir, par.framerate) < 0:
+    if get_mplayer.get(par.in_file, out_dir, par.framerate) < 0:
         #mplayer crashed
         print "Displayed data will be incomplete"
         result = 0 #0 means the video failed to get completely

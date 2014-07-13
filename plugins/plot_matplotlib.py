@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 """
-Python script that plots video data from mplayer
+Python plugin that plots using matplotlib
 """
 from os import path
 from numpy import average, amin, amax, count_nonzero, nan
