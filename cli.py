@@ -58,6 +58,9 @@ def parse_arguments():
                         type=int, required=False,
                         default=1,
                         help='Size of the window in seconds to compute values')
+    parser.add_argument('-sc', '--scale_y', dest='scale_y',
+                        type=str, required=False,
+                        default='linear', help='y-axis scale (linear, log, symlog)')
 
     args = vars(parser.parse_args())
 

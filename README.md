@@ -39,6 +39,8 @@ Usage
     $ ./cli.py -i input/file.mp4 -d -g 2 -f 10 -m 7
     $ Display statistics from a file of framerate 10 with average bitrate over 4 seconds
     $ ./cli.py -i input/file.mp4 -d -f 10 -w 4
+    $ Display statistics from a file with logarithmic scale for the y axis
+    $ ./cli.py -i input/file.mp4 -d -sc log
 
 Files
 -----

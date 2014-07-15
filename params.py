@@ -32,6 +32,7 @@ class VideoParameters(object):
         self.good_to_plot = False
         self.bitrate_target = 50000
         self.gop_size = 30
+        self.scale_y = 'linear'
 
         self.map = {
             'out_path' : self.set_out_path,
@@ -45,6 +46,7 @@ class VideoParameters(object):
             'frametype_markers' : self.set_frametype_markers,
             'window' : self.set_window,
             'gop_size' : self.set_gop,
+            'scale_y' : self.set_scale_y,
             'bitrate_target' : self.set_bitrate_target
             }
 
@@ -313,6 +315,21 @@ class VideoParameters(object):
         self.gop_size = value
         return 0
 
+    def set_scale_y(self, string):
+        """
+        Check and set the save parameter
+        """
+        try:
+            string = str(string)
+        except ValueError:
+            print "the axis param is not a string"
+            print "Please provide linear, log or symlog"
+            self.scale_y = 'linear'
+            return -1
+        self.scale_y = string
+        return 0
+
+
     def set_bitrate_target(self, value):
         """
         Check and set the save parameter
@@ -356,6 +373,7 @@ class FolderOfVideos(VideoParameters):
         self.create_out_dir = True
         self.bitrate_target = 50000
         self.gop_size = 30
+        self.scale_y = 'linear'
         self.videos = []       #Contains the list of videos in the folder
 
         self.map = {
@@ -369,6 +387,7 @@ class FolderOfVideos(VideoParameters):
             'frametype_markers' : self.set_frametype_markers,
             'window' : self.set_window,
             'gop_size' : self.set_gop,
+            'scale_y' : self.set_scale_y,
             'bitrate_target' : self.set_bitrate_target
             }
 
