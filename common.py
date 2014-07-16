@@ -4,6 +4,7 @@
 Functions used by other parts of the project
 """
 from os import path, walk, remove
+import unittest
 
 def list_files_in_dir(root_path, filetypes):
     """
@@ -57,12 +58,42 @@ def true_or_false(arg):
     #Do some check on arguments
     if not isinstance(arg, str):
         print("expected a %s, not a %s" % (str, type(arg)))
+        return -1
     value = str(arg).upper()
     if value == 'FALSE'[:len(value)]:
         return False
     else:
         return True
 
-if __name__ == "__main__":
-    print("This part is not meant to be called directly")
+class testCommon(unittest.TestCase):
+    """
+    Unittest
+    """
+    print("common.py unittest")
+    def test_list_files_in_dir(self):
+        """
+        unittest for list_files_in_dir
+        """
+        #Check success (parent shoudl have python files)
+        folder = path.dirname(path.realpath(__file__))
+        res = list_files_in_dir(folder, ('py',))
+        self.failUnless(isinstance(res, list))
+        #Check stupid parameters
+        res = list_files_in_dir(10, ('py',))
+        self.failIf(isinstance(res, list))
+        res = list_files_in_dir(folder, 10)
+        self.failIf(isinstance(res, list))
+        #Check empty list
+        res = list_files_in_dir(folder, ('zodkdufbzj',))
+        self.failUnless(isinstance(res, list))
 
+    def test_true_or_false(self):
+        """
+        unittest for true_or_false
+        """
+        self.failUnless(true_or_false('True'))
+        self.failIf(true_or_false('False'))
+        self.failUnless(true_or_false(10) < 0)
+
+if __name__ == "__main__":
+    unittest.main()

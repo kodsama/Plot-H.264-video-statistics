@@ -17,10 +17,15 @@ QP values
 
 Installation
 -----
+This software runs only with **python >= 2.7**
 If you are running on Ubuntu/Debian just run the INSTALL.sh file as root
 
     $ chmod +x INSTALL.sh
     $ sudo ./INSTALL.sh
+
+Build Status
+-----
+[![Build Status](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics.svg)](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics)
 
 If you use another linux distribution please feel free to have this script evolve
 
