@@ -4,9 +4,12 @@
 # Created to support debian/ubuntu distributions
 
 #List packet names per distribution
-APPS_DEBIAN="mplayer python python-matplotlib python-matplotlib-data python-numpy"
+APPS_DEBIAN_2="mplayer python python-pip"
+APPS_DEBIAN_3="mplayer python3 python3-pip"
 
 SEPARATOR="=============================="
+BASEDIR=$(dirname $0)
+echo $BASEDIR
 
 #root ?
 if [ "$UID" -ne 0 ] ; then
@@ -55,10 +58,22 @@ else
 fi
 
 if [ "${OS}" = "Linux" ] ; then
+    echo "Please provide which python version you will use (2 or 3): "
+    read PYVERSION
+    echo "You selected: python $PYVERSION.x"
     if [ "$DIST" == "Debian" ] ; then
+    #Distribution packages
         echo $SEPARATOR ; echo "Update package list" ; echo $SEPARATOR
-#         apt-get update
+        apt-get update
         echo $SEPARATOR ; echo "Install packages" ; echo $SEPARATOR
+        if [ "${PYVERSION}" = "2" ] ; then
+            APPS_DEBIAN=$APPS_DEBIAN_2
+        elif [ "${PYVERSION}" = "3" ] ; then
+            APPS_DEBIAN=$APPS_DEBIAN_3
+        else
+            echo "Illegal version"
+            exit
+        fi
         for fname in $APPS_DEBIAN
         do
             PKG_OK=$(dpkg-query -W --showformat='${Status}\n' '$fname' | grep "installed")
@@ -69,6 +84,18 @@ if [ "${OS}" = "Linux" ] ; then
                 echo "$fname seems already installed"
             fi
         done
+    #PIP packages
+        if [ ! -d "$BASEDIR/ve" ]; then
+            virtualenv -q $BASEDIR/ve --no-site-packages
+            echo "Virtualenv created."
+        fi
+
+        if [ ! -f "$BASEDIR/ve/updated" -o $BASEDIR/requirements.pip -nt $BASEDIR/ve/updated ]; then
+            pip install -r $BASEDIR/requirements.pip
+            touch $BASEDIR/ve/updated
+            echo "Requirements installed."
+        fi
+        rm -f -r "$BASEDIR/ve"
     else
         echo $SEPARATOR ; echo "Unsupported OS"
         echo "Unable to handle ${OS}, maybe you can support it then ?"

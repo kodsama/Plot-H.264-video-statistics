@@ -1,0 +1,5 @@
+#PyPy (pip) package requirements
+
+matplotlib    #Worked with 1.3.1
+numpy         #Worked with 1.8.1
+virtualenv    #Worked with 1.11.4
