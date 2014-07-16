@@ -12,12 +12,17 @@ def list_files_in_dir(root_path, filetypes):
     filetypes is a list of the files filetypes (without dot)
     """
     #Do some check on arguments
-    if (root_path is None or
-        filetypes is None or
-        not path.isdir(root_path) or
-        not isinstance(filetypes, (list, tuple))
-        ):
-        print "ERROR: Arguments provided don't seem coherent"
+    if root_path is None or filetypes is None:
+        print "root_path or arguments is None, shouldn't happend"
+        return -1
+    elif not isinstance(root_path, str):
+        print "expected a %s, not a %s" % (str, type(root_path))
+        return -1
+    elif not path.isdir(root_path):
+        print "%s is not a directory" % root_path
+        return -1
+    elif not isinstance(filetypes, (list, tuple)):
+        print "expected a %s or %s, not a %s" % (list, tuple, type(filetypes))
         return -1
     #format strings
     filetypes = [i if not i.startswith('.') else i[1:] for i in filetypes]
@@ -45,14 +50,13 @@ def delete_files_in_dir(root_path, filetypes):
             pass
     return
 
-def true_or_flase(arg):
+def true_or_false(arg):
     """
     Converts string into boolean
     """
     #Do some check on arguments
-    if arg is not str:
-        print "ERROR: true_or_flase : unexpected data type"
-        return -1
+    if not isinstance(arg, str):
+        print "expected a %s, not a %s" % (str, type(arg))
     value = str(arg).upper()
     if value == 'FALSE'[:len(value)]:
         return False
