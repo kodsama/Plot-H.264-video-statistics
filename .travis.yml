@@ -10,4 +10,4 @@ notifications:
 # Does not use INSTALL.sh as we only use pip
 install: pip install -r requirements.pip
 # command to run tests, e.g. python setup.py test
-script:  python -m unittest discover --pattern=*.py --verbose
+script:  python -m unittest discover --p '*.py' --verbose

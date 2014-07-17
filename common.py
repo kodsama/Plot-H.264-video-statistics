@@ -69,7 +69,6 @@ class testCommon(unittest.TestCase):
     """
     Unittest
     """
-    print("common.py unittest")
     def test_list_files_in_dir(self):
         """
         unittest for list_files_in_dir
