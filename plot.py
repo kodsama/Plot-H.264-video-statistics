@@ -454,9 +454,9 @@ class PlotStats(object):
             'y_label' : 'Bit rate (kbps)',
             'grid' : True
             }
-        #Change scale to logarithm if needed
-        if par.scale_y == 'log':
-            params['scale_y'] = 'log'
+        #Change y-axis scale if needed
+        if isinstance(par.scale_y, str):
+            params['scale_y'] = par.scale_y
         if data.mplay_br.maxi.uframe > par.bitrate_target:
             to_plot = {
                 'data' : maxrate,
@@ -524,9 +524,9 @@ class PlotStats(object):
             'y_label' : 'Size (bits)',
             'grid' : True
             }
-        #Change scale to logarithm if needed
-        if par.scale_y == 'log':
-            params['scale_y'] = 'log'
+        #Change y-axis scale if needed
+        if isinstance(par.scale_y, str):
+            params['scale_y'] = par.scale_y
         to_plot = {
             'data' : data.size.frames.uframe,
             'color' : 'b-',
@@ -575,9 +575,9 @@ class PlotStats(object):
             'y_label' : 'Bit rate (kbps)',
             'grid' : True
             }
-        #Change scale to logarithm if needed
-        if par.scale_y == 'log':
-            params['scale_y'] = 'log'
+        #Change y-axis scale if needed
+        if isinstance(par.scale_y, str):
+            params['scale_y'] = par.scale_y
         high_val = data.ave_br.ave.uframe + 0.25 * data.ave_br.ave.uframe
         if high_val < data.ave_br.maxi.uframe:
             params['limit_min'] = 0
@@ -643,9 +643,9 @@ class PlotStats(object):
             'y_label' : 'Bit rate (kbps)',
             'grid' : True
             }
-        #Change scale to logarithm if needed
-        if par.scale_y == 'log':
-            params['scale_y'] = 'log'
+        #Change y-axis scale if needed
+        if isinstance(par.scale_y, str):
+            params['scale_y'] = par.scale_y
         if calc_bitrate.maxi.uframe > par.bitrate_target:
             to_plot = {
                 'data' : maxrate,
