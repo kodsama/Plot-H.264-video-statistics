@@ -49,7 +49,7 @@ class GetStats(object):
         elif isinstance(par, VideoParameters):
             ret = self.get_single_vid(par)
         else:
-            print "Object type not handled"
+            print("Object type not handled")
             return -1
         return ret
 
@@ -59,7 +59,7 @@ class GetStats(object):
         errors = 0
         for files in par.videos:
             filename = path.split(files.in_file)[1]
-            print "Processing %s" % filename
+            print("Processing %s" % filename)
             if self.get_single_vid(files) < 0:
                 errors += 1;
         return errors
@@ -72,7 +72,7 @@ class GetStats(object):
         #Check that we are good to go
         par.check_if_good_to_get()
         if not par.good_to_get:
-            print "Missing parameters to fetch video"
+            print("Missing parameters to fetch video")
             return -1
 
         #Instantiate other objects
@@ -81,7 +81,7 @@ class GetStats(object):
         #Rebase script to out_path (to save the vstat files in correct location)
         if par.out_file is not None:
             if path.isfile(par.out_file):
-                print "The file %s already exists ! Overwrite !" % par.out_file
+                print("The file %s already exists ! Overwrite !" % par.out_file)
                 out_dir = path.split(par.out_file)[0]
             elif path.isdir(par.out_file):
                 out_dir = par.out_file
@@ -93,7 +93,7 @@ class GetStats(object):
 
         if wrap.handle_mplayer(par.in_file, out_dir, par.framerate) < 0:
             #mplayer crashed
-            print "Displayed data will be incomplete"
+            print("Displayed data will be incomplete")
             result = 0 #0 means the video failed to get completely
         else:
             result = 1 #1 means the video stats are supposed complete
@@ -102,12 +102,12 @@ class GetStats(object):
         vstat_file = self.newest_file_in_path(out_dir, 'vstats*')
 
         if vstat_file is None:
-            print "ERROR: Can't find vstat file"
+            print("ERROR: Can't find vstat file")
             return result
         if par.out_file is not None:
             par.set_stat_file(par.out_file + ".stats")
         else:
-            print "Please provide out_file !"
+            print("Please provide out_file !")
             return -1
         rename(vstat_file, par.stat_file)
         return result
@@ -125,13 +125,13 @@ class Wrapper(object):
         if (not isinstance(in_file, str)
             or not isinstance(out_path, str)
             or not isinstance(fps, int)):
-            print "One of the parameter is incorrect !"
+            print("One of the parameter is incorrect !")
             return -1
         if not path.isfile(in_file):
-            print "in_file and/or out_path doesn't exist"
+            print("in_file and/or out_path doesn't exist")
             return -1
         if fps < 1 or fps > 240:
-            print "The framerate provided is incorrect"
+            print("The framerate provided is incorrect")
             return -1
 
         args = []
@@ -148,7 +148,7 @@ class Wrapper(object):
                             (path.splitext(path.basename(in_file))[0] +
                             "_mplayer_error.log"))
 
-        print "Mplayer gets stats from \"%s\"" % path.basename(in_file)
+        print("Mplayer gets stats from \"%s\"" % path.basename(in_file))
         with iopen(fname, 'wb') as writer, iopen(fname, 'rb', 1) as reader:
             process = Popen(command,
                             shell=True,
@@ -159,7 +159,7 @@ class Wrapper(object):
                 err = reader.read()
                 if len(err) > 0:
                     if "MPlayer interrupted" in err:
-                        print "It seems mplayer crashed..."
+                        print("It seems mplayer crashed...")
                         process.kill()
                         return -1
                 sleep(0.5)
@@ -172,4 +172,4 @@ class Wrapper(object):
         return 0
 
 if __name__ == "__main__":
-    print "This part is not meant to be called directly"
+    print("This part is not meant to be called directly")

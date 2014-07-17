@@ -66,13 +66,13 @@ def parse_arguments():
 
     #Check arguments
     if not args['display'] and not args['save']:
-        print "You must at least choose one option: display and/or save"
+        print("You must at least choose one option: display and/or save")
         return -1
     if args['save'] and args['out_path'] == None:
-        print "Please specify a output path"
+        print("Please specify a output path")
         return -1
     if path.isdir(args['in_path']) and args['extensions'] == None:
-        print "Please specify video file(s) extension(s)"
+        print("Please specify video file(s) extension(s)")
         return -1
     return args
 
@@ -88,7 +88,7 @@ def video_stat_plot(args):
     elif path.isdir(args['in_path']):
         vid_properties = FolderOfVideos(args)
     else:
-        print "Path/File doesn't exist !"
+        print("Path/File doesn't exist !")
         return -1
 
     get = GetStats()
@@ -97,11 +97,11 @@ def video_stat_plot(args):
     ret = get.get_vid(vid_properties)
     if ret is None:
         ret = 999
-    print "Get encountered error(s) with %d files" % ret
+    print("Get encountered error(s) with %d files" % ret)
     ret = plot.plot_vid_stats(vid_properties)
     if ret is None:
         ret = 999
-    print "Plot encountered error(s) with %d file" % ret
+    print("Plot encountered error(s) with %d file" % ret)
     #If we don't want to save, remove file
     if args['save'] == False: 
         if isinstance(vid_properties, FolderOfVideos):

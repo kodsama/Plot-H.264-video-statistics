@@ -13,16 +13,16 @@ def list_files_in_dir(root_path, filetypes):
     """
     #Do some check on arguments
     if root_path is None or filetypes is None:
-        print "root_path or arguments is None, shouldn't happend"
+        print("root_path or arguments is None, shouldn't happend")
         return -1
     elif not isinstance(root_path, str):
-        print "expected a %s, not a %s" % (str, type(root_path))
+        print("expected a %s, not a %s" % (str, type(root_path)))
         return -1
     elif not path.isdir(root_path):
-        print "%s is not a directory" % root_path
+        print("%s is not a directory" % root_path)
         return -1
     elif not isinstance(filetypes, (list, tuple)):
-        print "expected a %s or %s, not a %s" % (list, tuple, type(filetypes))
+        print("expected a %s or %s, not a %s" % (list, tuple, type(filetypes)))
         return -1
     #format strings
     filetypes = [i if not i.startswith('.') else i[1:] for i in filetypes]
@@ -56,7 +56,7 @@ def true_or_false(arg):
     """
     #Do some check on arguments
     if not isinstance(arg, str):
-        print "expected a %s, not a %s" % (str, type(arg))
+        print("expected a %s, not a %s" % (str, type(arg)))
     value = str(arg).upper()
     if value == 'FALSE'[:len(value)]:
         return False
@@ -64,5 +64,5 @@ def true_or_false(arg):
         return True
 
 if __name__ == "__main__":
-    print "This part is not meant to be called directly"
+    print("This part is not meant to be called directly")
 

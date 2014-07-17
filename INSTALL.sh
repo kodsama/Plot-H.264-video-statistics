@@ -4,8 +4,8 @@
 # Created to support debian/ubuntu distributions
 
 #List packet names per distribution
-APPS_DEBIAN_2="mplayer python python-pip"
-APPS_DEBIAN_3="mplayer python3 python3-pip"
+APPS_DEBIAN_2="mplayer python python-pip python-virtualenv"
+APPS_DEBIAN_3="mplayer python3 python3-pip python-virtualenv"
 
 SEPARATOR="=============================="
 BASEDIR=$(dirname $0)
@@ -64,14 +64,14 @@ if [ "${OS}" = "Linux" ] ; then
     if [ "$DIST" == "Debian" ] ; then
     #Distribution packages
         echo $SEPARATOR ; echo "Update package list" ; echo $SEPARATOR
-        apt-get update
+#         apt-get update
         echo $SEPARATOR ; echo "Install packages" ; echo $SEPARATOR
         if [ "${PYVERSION}" = "2" ] ; then
             APPS_DEBIAN=$APPS_DEBIAN_2
         elif [ "${PYVERSION}" = "3" ] ; then
             APPS_DEBIAN=$APPS_DEBIAN_3
         else
-            echo "Illegal version"
+            echo "Illegal python version (needs 2 or 3)"
             exit
         fi
         for fname in $APPS_DEBIAN
@@ -86,7 +86,12 @@ if [ "${OS}" = "Linux" ] ; then
         done
     #PIP packages
         if [ ! -d "$BASEDIR/ve" ]; then
-            virtualenv -q $BASEDIR/ve --no-site-packages
+            if [ "${PYVERSION}" = "3" ] ; then
+                virtualenv -p /usr/bin/python3 $BASEDIR/ve
+                source $BASEDIR/ve/bin/activate
+            else
+                virtualenv -q $BASEDIR/ve
+            fi
             echo "Virtualenv created."
         fi
 

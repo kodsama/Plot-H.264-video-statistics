@@ -50,7 +50,7 @@ class VideoParameters(object):
             'bitrate_target' : self.set_bitrate_target
             }
 
-        for key, value in sorted(args[0].iteritems()):
+        for key, value in sorted(args[0].items()):
             try:
                 self.map[key](value)
             except KeyError:
@@ -104,7 +104,7 @@ class VideoParameters(object):
         string = path.abspath(string)
 
         if not path.isfile(string):
-            print "Error: input file doesn't exist !"
+            print("Error: input file doesn't exist !")
         else:
             self.in_file = string
             #Changed the input file, may have to re-compute output file
@@ -126,10 +126,10 @@ class VideoParameters(object):
                 self.out_file = path.join(self.out_path,
                                              path.split(no_ext_file)[1])
             else :
-                print "Can't set out_file, need in_file"
+                print("Can't set out_file, need in_file")
                 self.out_file = None
         else:
-            print "No out_path provided. What can we do ?"
+            print("No out_path provided. What can we do ?")
             self.out_file = None
         return 0
 
@@ -154,16 +154,16 @@ class VideoParameters(object):
                 try:
                     mkdir(string)
                 except OSError:
-                    print "Error while creating the output folder"
+                    print("Error while creating the output folder")
                     self.out_path = None
                     return -1
             else:
-                print "Folder doesn't exist and can't be created"
+                print("Folder doesn't exist and can't be created")
                 self.out_path = None
                 return -1
             self.out_path = string
         else:
-            print "Jesus, we created a monster ! It is not a file or folder !"
+            print("Jesus, we created a monster ! It is not a file or folder !")
             self.out_path = None
             return -1
         #Changed the output path, may have to re-compute output file
@@ -180,7 +180,7 @@ class VideoParameters(object):
         try:
             string = str(string)
         except ValueError:
-            print "the path provided is not a string"
+            print("the path provided is not a string")
             self.stat_file = None
             return -1
 
@@ -195,7 +195,7 @@ class VideoParameters(object):
         try:
             string = str(string)
         except ValueError:
-            print "the software command/path provided is not a string"
+            print("the software command/path provided is not a string")
             self.software = None
             return -1
         self.software = string
@@ -209,11 +209,11 @@ class VideoParameters(object):
         try:
             value = int(value)
         except ValueError:
-            print "It seems that the framerate is not an int"
+            print("It seems that the framerate is not an int")
             self.framerate = None
             return -1
         if not 1 < value < 240:
-            print "Framerate provided is not realistic"
+            print("Framerate provided is not realistic")
             self.framerate = None
             return -1
         self.framerate = value
@@ -227,7 +227,7 @@ class VideoParameters(object):
         try:
             boolean = int(boolean)
         except ValueError:
-            print "It seems that display is not a boolean"
+            print("It seems that display is not a boolean")
             self.display = False
         else:
             self.display = boolean
@@ -241,7 +241,7 @@ class VideoParameters(object):
         try:
             boolean = int(boolean)
         except ValueError:
-            print "It seems that display is not a boolean"
+            print("It seems that display is not a boolean")
             self.save = False
         else:
             self.save = boolean
@@ -254,15 +254,15 @@ class VideoParameters(object):
         try:
             value = int(value)
         except ValueError:
-            print "It seems that the frametype_markers is not an int"
+            print("It seems that the frametype_markers is not an int")
             self.frametype_markers = None
             return -1
         if not 0 <= value <= 7:
-            print "frametype_markers provided is not realistic"
-            print "Set the mask to mark frames in the plot (-m followed by):"
-            print "IPB  Ixx  xPx  xxB  IPx  IxB  xPB  none"
-            print "111  100  010  001  110  101  011  000"
-            print " 7    4    2    1    6    5    3    0"
+            print("frametype_markers provided is not realistic")
+            print("Set the mask to mark frames in the plot (-m followed by):")
+            print("IPB  Ixx  xPx  xxB  IPx  IxB  xPB  none")
+            print("111  100  010  001  110  101  011  000")
+            print(" 7    4    2    1    6    5    3    0")
             self.frametype_markers = None
             return -1
         self.frametype_markers = value
@@ -275,11 +275,11 @@ class VideoParameters(object):
         try:
             value = int(value)
         except ValueError:
-            print "It seems that the window parameter is not an int"
+            print("It seems that the window parameter is not an int")
             self.window = None
             return -1
         if not 0 < value < 100000:
-            print "window provided is not realistic"
+            print("window provided is not realistic")
             self.window = None
             return -1
         self.window = value
@@ -292,7 +292,7 @@ class VideoParameters(object):
         try:
             boolean = int(boolean)
         except ValueError:
-            print "It seems that it is not a boolean"
+            print("It seems that it is not a boolean")
             self.create_out_dir = True
         else:
             self.create_out_dir = boolean
@@ -305,11 +305,11 @@ class VideoParameters(object):
         try:
             value = int(value)
         except ValueError:
-            print "It seems that the gop size is not an int"
+            print("It seems that the gop size is not an int")
             self.gop_size = 0
             return -1
         if not 1 < value < 99999:
-            print "gop size provided is not realistic"
+            print("gop size provided is not realistic")
             self.gop_size = 0
             return -1
         self.gop_size = value
@@ -322,8 +322,8 @@ class VideoParameters(object):
         try:
             string = str(string)
         except ValueError:
-            print "the axis param is not a string"
-            print "Please provide linear, log or symlog"
+            print("the axis param is not a string")
+            print("Please provide linear, log or symlog")
             self.scale_y = 'linear'
             return -1
         self.scale_y = string
@@ -337,11 +337,11 @@ class VideoParameters(object):
         try:
             value = int(value)
         except ValueError:
-            print "It seems that the bitrate target is not an int"
+            print("It seems that the bitrate target is not an int")
             self.bitrate_target = 50000
             return -1
         if not 1 < value < 9999999:
-            print "Bitrate target provided is not realistic"
+            print("Bitrate target provided is not realistic")
             self.bitrate_target = 50000
             return -1
         self.bitrate_target = value
@@ -391,7 +391,7 @@ class FolderOfVideos(VideoParameters):
             'bitrate_target' : self.set_bitrate_target
             }
 
-        for key, value in sorted(args[0].iteritems()):
+        for key, value in sorted(args[0].items()):
             try:
                 self.map[key](value)
             except KeyError:
@@ -405,12 +405,12 @@ class FolderOfVideos(VideoParameters):
         try:
             string = str(string)
         except ValueError:
-            print "the path provided is not a string"
+            print("the path provided is not a string")
             self.in_path = None
             return -1
 
         if not path.isdir(path.abspath(string)):
-            print "Error: input path doesn't exist !"
+            print("Error: input path doesn't exist !")
         else:
             self.in_path = path.abspath(string)
         return 0
@@ -422,7 +422,7 @@ class FolderOfVideos(VideoParameters):
 
     def create_video_tree(self):
         in_path_list = list_files_in_dir(self.in_path, self.extensions)
-        print "Found %d file(s)." % len(in_path_list)
+        print("Found %d file(s)." % len(in_path_list))
         #Create dictionnary with options from daddy class
         arg = {}
         arg['out_path'] = self.out_path
@@ -442,11 +442,11 @@ class FolderOfVideos(VideoParameters):
             #Check if the child is mature
             chk = video.check_if_good_to_get()
             if chk != True:
-                print "Child class not ready, please check parameters"
+                print("Child class not ready, please check parameters")
                 return -1
             #If mature, append to daddy
             self.videos.append(video)
         return 0
 
 if __name__ == "__main__":
-    print "This part is not meant to be called directly"
+    print("This part is not meant to be called directly")

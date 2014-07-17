@@ -158,13 +158,13 @@ class MplayerParser(object):
         try:
             csv = mlab.csv2rec(stat_file, comments='*', delimiter=' ')
         except IndexError:
-            print "File seems empty !"
+            print("File seems empty !")
             return -1
         except OSError:
-            print "File doesn't exist !"
+            print("File doesn't exist !")
             return -1
         if csv is None:
-            print "Error when opening file !"
+            print("Error when opening file !")
             return -1
 
         self.frames = 1
@@ -178,7 +178,7 @@ class MplayerParser(object):
                 if (current_qp > 1 and current_qp < 51):
                     self.save_by_type(current_qp, fr_type, self.qp)
                 else:
-                    print "QP isn't sane, skipping frame"
+                    print("QP isn't sane, skipping frame")
                     break
                 #Frame size
                 current_frame_size = int(line[frame_size])
@@ -192,7 +192,7 @@ class MplayerParser(object):
                 self.frames += 1
 
             except AttributeError:
-                print "WARNING: Unexpected data after frame %d" % self.frames
+                print("WARNING: Unexpected data after frame %d" % self.frames)
                 break
 
         #Get stats about retrieved data
@@ -224,7 +224,7 @@ class PlotStats(object):
         elif isinstance(par, VideoParameters):
             ret = self.plot_single_vid_stats(par)
         else:
-            print "Object type not handled"
+            print("Object type not handled")
             return -1
         return ret
 
@@ -249,16 +249,16 @@ class PlotStats(object):
         """
         #Check that we have a dictionnary
         if not isinstance(params, dict):
-            print "Please provide a dictionnary as parameter"
+            print("Please provide a dictionnary as parameter")
             return -1
 
         #Create plot
         if not params.get('x_pos') or not params.get('y_pos'):
-            print "Please provide coordinates"
+            print("Please provide coordinates")
             return -1
         if (not isinstance(params.get('x_pos'), tuple) or
             not isinstance(params.get('y_pos'), tuple)):
-            print "Please provide correct coordinates"
+            print("Please provide correct coordinates")
             return -1
 
         if params.get('rowspan') and params.get('colspan'):
@@ -288,15 +288,15 @@ class PlotStats(object):
 
         #Check that we have a list of dictionnaries
         if y_val is None or not isinstance(y_val, list):
-            print "Expected a list ! not a %s" % type(y_val)
+            print("Expected a list ! not a %s" % type(y_val))
             return -1
         #Plot everything available data for this graph
         for val in y_val:
             if not isinstance(val, dict):
-                print "Expected a dictionary ! not a %s" % type(val)
+                print("Expected a dictionary ! not a %s" % type(val))
                 continue
             if len(val.get('data', 0)) != len(x_val):
-                print "Invalid val size (x:%d, y:%d)" % (len(x_val), len(val))
+                print("Invalid val size (x:%d, y:%d)" % (len(x_val), len(val)))
                 continue
 
             #Create plot
@@ -312,7 +312,7 @@ class PlotStats(object):
         if texts is not None and isinstance(texts, list):
             for txt in texts:
                 if not isinstance(txt, dict):
-                    print "Expected a dictionary ! not a %s" % type(txt)
+                    print("Expected a dictionary ! not a %s" % type(txt))
                     continue
                 if txt.get('text') and len(txt.get('text')) > 0:
                     graph.text(txt.get('x_pos', 1.0), txt.get('y_pos', 1.0),
@@ -323,7 +323,7 @@ class PlotStats(object):
                         alpha=txt.get('alpha', 1.0),
                         transform=graph.transAxes)
                 else:
-                    print "this string doesn't contain any text ?!"
+                    print("this string doesn't contain any text ?!")
         return graph
 
     def plot_single_vid_stats(self, par):
@@ -334,16 +334,16 @@ class PlotStats(object):
         try:
             par.check_if_good_to_plot()
         except:
-            print "Error checking if good to plot, is object VideoParameters ?"
+            print("Error checking if good to plot, is object VideoParameters ?")
             return -1
         if not par.good_to_plot:
-            print "Missing parameters to plot video"
+            print("Missing parameters to plot video")
             return -1
 
         #
         #Parse vstat file
         #
-        print (">>> Starting plot of %s" % par.stat_file)
+        print((">>> Starting plot of %s" % par.stat_file))
         data = MplayerParser()
         data.parse_vstat(par.stat_file)
 
@@ -361,7 +361,7 @@ class PlotStats(object):
         #
         #Create instant bitrate data
         #
-        x_val = range(1, data.frames)
+        x_val = list(range(1, data.frames))
         targ = par.bitrate_target*0.95
         maxrate = [par.bitrate_target for fr in x_val]
         targrate = [targ for fr in x_val]
@@ -438,7 +438,7 @@ class PlotStats(object):
         #Draw QP plot
         plot = self.plot_graph(params, x_val, y_val, text)
         if self.plots < 0:
-            print "Error printing %s" % params.get('title', 'None')
+            print("Error printing %s" % params.get('title', 'None'))
         else:
             self.plots.append(plot)
 
@@ -510,7 +510,7 @@ class PlotStats(object):
         #Draw Mplayer provided bitrate plot
         plot = self.plot_graph(params, x_val, y_val, text)
         if self.plots < 0:
-            print "Error printing %s" % params.get('title', 'None')
+            print("Error printing %s" % params.get('title', 'None'))
         else:
             self.plots.append(plot)
 
@@ -559,7 +559,7 @@ class PlotStats(object):
         #Draw size plot
         plot = self.plot_graph(params, x_val, y_val, None)
         if self.plots < 0:
-            print "Error printing %s" % params.get('title', 'None')
+            print("Error printing %s" % params.get('title', 'None'))
         else:
             self.plots.append(plot)
 
@@ -627,7 +627,7 @@ class PlotStats(object):
         #Draw Mplayer average plot
         plot = self.plot_graph(params, x_val, y_val, None)
         if self.plots < 0:
-            print "Error printing %s" % params.get('title', 'None')
+            print("Error printing %s" % params.get('title', 'None'))
         else:
             self.plots.append(plot)
 
@@ -699,7 +699,7 @@ class PlotStats(object):
         #Draw custom bitrate plot
         plot = self.plot_graph(params, x_val, y_val, text)
         if self.plots < 0:
-            print "Error printing %s" % params.get('title', 'None')
+            print("Error printing %s" % params.get('title', 'None'))
         else:
             self.plots.append(plot)
 
@@ -718,7 +718,7 @@ class PlotStats(object):
         #
         if par.display:
             plt.show()
-        print (">>> Finished plotting %s" % par.stat_file)
+        print((">>> Finished plotting %s" % par.stat_file))
         return 0
 
     def plot_multiple_vid_stats(self, par):
@@ -729,10 +729,10 @@ class PlotStats(object):
         errors = 0
         for files in par.videos:
             filename = path.split(files.in_file)[1]
-            print "Processing %s" % filename
+            print("Processing %s" % filename)
             if self.plot_single_vid_stats(files) < 0:
                 errors += 1
         return errors
 
 if __name__ == "__main__":
-    print "This part is not meant to be called directly"
+    print("This part is not meant to be called directly")
