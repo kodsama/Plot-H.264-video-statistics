@@ -11,12 +11,6 @@ SEPARATOR="=============================="
 BASEDIR=$(dirname $0)
 echo $BASEDIR
 
-#root ?
-if [ "$UID" -ne 0 ] ; then
-    echo $SEPARATOR ; echo "Please run this installer as root" ; echo $SEPARATOR
-    exit
-fi
-
 #Setup logfile
 LOGFILE=INSTALL_failure.log
 mkfifo ${LOGFILE}.pipe
@@ -64,7 +58,7 @@ if [ "${OS}" = "Linux" ] ; then
     if [ "$DIST" == "Debian" ] ; then
     #Distribution packages
         echo $SEPARATOR ; echo "Update package list" ; echo $SEPARATOR
-#         apt-get update
+        sudo apt-get update
         echo $SEPARATOR ; echo "Install packages" ; echo $SEPARATOR
         if [ "${PYVERSION}" = "2" ] ; then
             APPS_DEBIAN=$APPS_DEBIAN_2
@@ -79,7 +73,7 @@ if [ "${OS}" = "Linux" ] ; then
             PKG_OK=$(dpkg-query -W --showformat='${Status}\n' '$fname' | grep "installed")
             if [ "" == "$PKG_OK" ]; then
                 echo "Installing $fname"
-                apt-get --force-yes --yes install $fname
+                sudo apt-get --force-yes --yes install $fname
             else
                 echo "$fname seems already installed"
             fi

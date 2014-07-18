@@ -10,6 +10,7 @@ from time import sleep
 from params import VideoParameters, FolderOfVideos
 from glob import glob
 from time import ctime
+import unittest
 
 class GetStats(object):
     """
@@ -27,6 +28,10 @@ class GetStats(object):
         The file is searched using the file_reg regular expression
         """
         got_file = None
+        if not isinstance(root_path, str) or not isinstance(file_reg, str):
+            print("root_path, file_reg should be %s not %s or %s"
+                % (type(root_path), type(file_reg), type(str)))
+            return -1
         for fname in glob(path.join(root_path, file_reg)):
             if got_file is None:
                 got_file = path.join(root_path, fname)
@@ -54,6 +59,13 @@ class GetStats(object):
         return ret
 
     def get_multiple_vid(self, par):
+        """
+        Plays the videos pointed to in par and returns path to stat files
+        """
+        if not isinstance(par, FolderOfVideos):
+            print("get_multiple_vid: %s is not %s"
+                    % (type(par), type(FolderOfVideos)))
+            return -1
         #Process files in folder
         par.create_video_tree()
         errors = 0
@@ -67,8 +79,12 @@ class GetStats(object):
 
     def get_single_vid(self, par):
         """
-        Plays the video pointed to in par, plays it an returns path to stat file
+        Plays the video pointed to in par and returns path to stat file
         """
+        if not isinstance(par, VideoParameters):
+            print("get_multiple_vid: %s is not %s"
+                    % (type(par), type(VideoParameters)))
+            return -1
         #Check that we are good to go
         par.check_if_good_to_get()
         if not par.good_to_get:
@@ -171,5 +187,45 @@ class Wrapper(object):
             pass
         return 0
 
+class testGet(unittest.TestCase):
+    """
+    Unittest
+    """
+    stats = GetStats()
+
+    def test_newest_file_in_path(self):
+        """
+        unittest for list_files_in_dir
+        """
+        #Check success (parent should have python files)
+        folder = path.dirname(path.realpath(__file__))
+        res = self.stats.newest_file_in_path(folder, '*')
+        self.failUnless(isinstance(res, str))
+        #Check stupid parameters
+        res = self.stats.newest_file_in_path(10, '*')
+        self.failIf(isinstance(res, str) or res > 0)
+        res = self.stats.newest_file_in_path(folder, 10)
+
+    def test_get_vid(self):
+        """
+        unittest for get_vid
+        """
+        self.failIf(self.stats.get_vid(8) > 0)
+        self.failIf(self.stats.get_vid("Duh") > 0)
+
+    def test_get_multiple_vid(self):
+        """
+        unittest for get_multiple_vid
+        """
+        self.failIf(self.stats.get_multiple_vid(8) > 0)
+        self.failIf(self.stats.get_multiple_vid("Duh") > 0)
+
+    def test_get_single_vid(self):
+        """
+        unittest for get_single_vid
+        """
+        self.failIf(self.stats.get_single_vid(8) > 0)
+        self.failIf(self.stats.get_single_vid("Duh") > 0)
+
 if __name__ == "__main__":
-    print("This part is not meant to be called directly")
+    unittest.main()
