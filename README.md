@@ -17,17 +17,26 @@ QP values
 
 Installation
 -----
-This software runs only with **python >= 2.7**
-If you are running on Ubuntu/Debian just run the INSTALL.sh file as root
+If you are running on Ubuntu/Debian just run the INSTALL.sh file
+It uses apt-get and PyPi to install packages.
 
     $ chmod +x INSTALL.sh
-    $ sudo ./INSTALL.sh
+    $ ./INSTALL.sh
+
+If you use another linux distribution please feel free to complete this script and push the changes
 
 Build Status
 -----
 [![Build Status](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics.svg)](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics)
 
-If you use another linux distribution please feel free to have this script evolve
+Dependencies
+-----
+
+* mplayer (**>= 1.0**)
+* python (**>= 2.7**)
+* python-matplotlib
+* python-numpy
+* python-unittest
 
 Usage
 -----
@@ -57,11 +66,3 @@ Files
 * INSTALL.sh : installation shell script (installs dependencies)
 * README.md : this file, contains the readme
 * LICENSE : contains the licensing information
-
-Dependencies
------
-
-* mplayer (>= 1.0 and < 2.0)
-* python (>= 2.6 and < 3.0)
-* python-matplotlib
-* python-numpy
