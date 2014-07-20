@@ -66,22 +66,6 @@ def true_or_false(arg):
     else:
         return True
 
-def loadModules(string_to_search):
-    syspath.append(path.join(path.dirname(path.abspath(__file__)), 'plugins'))
-    res = {}
-    # check subfolders
-    lst = list_files_in_dir('plugins', ('py',))
-    to_load = []
-    print lst
-    for plugin in lst:
-        filename = path.split(plugin)[1]
-        if path.isfile(plugin) and plugin.find(string_to_search) > 0:
-            to_load.append(filename[:-3])
-    # load the modules
-    print to_load
-    for load in to_load:
-        res[load] = __import__(load, fromlist = ["*"])
-    return res
 
 class testCommon(unittest.TestCase):
     """
@@ -111,6 +95,8 @@ class testCommon(unittest.TestCase):
         self.failUnless(true_or_false('True'))
         self.failIf(true_or_false('False'))
         self.failUnless(true_or_false(10) < 0)
+
+    #TODO: delete_files_in_dir unittest
 
 if __name__ == "__main__":
     unittest.main()

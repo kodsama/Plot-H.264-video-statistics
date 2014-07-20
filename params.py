@@ -6,7 +6,6 @@ Functions parameter object
 from os import path, mkdir
 from common import list_files_in_dir
 import unittest
-#TODO: Import only specified modules and change name of it to generic
 
 class VideoParameters(object):
     """
@@ -23,7 +22,7 @@ class VideoParameters(object):
         self.out_file = None    #Output files path & name related to video
         self.out_path = None    #Output files path & name related to video
         self.stat_file = None   #Video stat file
-        self.software = None    #Software/path to call
+        self.plugins = []       #Plugins dictionnary (get, parse, plot...)
         self.framerate = None
         self.display = False
         self.save = False
@@ -41,7 +40,7 @@ class VideoParameters(object):
             'in_file': self.set_in_file,
             'out_file' : self.set_out_file,
             'stat_file' : self.set_stat_file,
-            'software' : self.set_software,
+            'plugins' : self.set_plugins,
             'framerate' : self.set_framerate,
             'display' : self.set_display,
             'save' : self.set_save,
@@ -69,7 +68,7 @@ class VideoParameters(object):
         """
         if (not isinstance(self.in_file, str) or
             (not isinstance(self.out_file, str) and self.save == True) or
-            not isinstance(self.software, str) or
+            not 'get' in self.plugins or
             not isinstance(self.framerate, int)):
             self.good_to_get = False
         elif self.display == False and self.save == False:
@@ -196,15 +195,15 @@ class VideoParameters(object):
         return 0
 
 
-    def set_software(self, string):
+    def set_plugins(self, dictionnary):
         """
-        Check and set the software command or path
+        Set plugins to use
         """
-        if isinstance(string, str):
-            self.software = string
+        if isinstance(dictionnary, dict):
+            for key, value in list(dictionnary.items()):
+                self.plugins = dictionnary.copy()
         else:
-            print("software:%s is not %s" % (type(string), str))
-            self.software = None
+            print("plugins:%s is not %s" % (type(dictionnary), dict))
             return -1
         return 0
 
@@ -342,7 +341,7 @@ class VideoParameters(object):
         if isinstance(value, int):
             self.bitrate_target = value
         else:
-            print("bitrate_target:%s is not %s" % (type(value), value))
+            print("bitrate_target:%s is not %s" % (type(value), int))
             self.bitrate_target = 50000
             return -1
         if not 1 < value < 9999999:
@@ -368,7 +367,7 @@ class FolderOfVideos(VideoParameters):
         self.in_file = None     #Video file to play
         self.out_file = None    #Output files path & name related to video
         self.stat_file = None   #Video stat file
-        self.software = None    #Software/path to call
+        self.plugins = []       #Plugins dictionnary (get, parse, plot...)
         self.framerate = None
         self.display = False
         self.save = False
@@ -384,7 +383,7 @@ class FolderOfVideos(VideoParameters):
             'out_path' : self.set_out_path,
             'in_path': self.set_in_path,
             'extensions' : self.set_extensions,
-            'software' : self.set_software,
+            'plugins' : self.set_plugins,
             'framerate' : self.set_framerate,
             'display' : self.set_display,
             'save' : self.set_save,
@@ -435,7 +434,11 @@ class FolderOfVideos(VideoParameters):
         #Create dictionnary with options from daddy class
         arg = {}
         arg['out_path'] = self.out_path
-        arg['software'] = self.software
+        if not isinstance(self.plugins, dict):
+            print("plugins:%s is not %s" % (type(self.plugins), str))
+            return -1
+        for key, value in list(self.plugins.items()):
+            arg[key] = value
         arg['framerate'] = self.framerate
         arg['display'] = self.display
         arg['save'] = self.save
@@ -443,6 +446,7 @@ class FolderOfVideos(VideoParameters):
         arg['window'] = self.window
         arg['gop_size'] = self.gop_size
         arg['bitrate_target'] = self.bitrate_target
+        arg['plugins'] = self.plugins.copy()
         #Create child class per video and add them to daddy
         for files in in_path_list:
             #Create child and feed him
@@ -459,6 +463,7 @@ class FolderOfVideos(VideoParameters):
             print("create_video_tree: failed to append %d files" % diff)
             return -1
         return 0
+
 
 class testParams(unittest.TestCase):
     """
@@ -515,11 +520,12 @@ class testParams(unittest.TestCase):
         self.vid.set_stat_file(8)
         self.failIf(isinstance(self.vid.stat_file, str))
 
-        #Check set_software
-        self.vid.set_software(8)
-        self.failIf(isinstance(self.vid.software, str))
-        self.vid.set_software("mplayer")
-        self.failUnless(isinstance(self.vid.software, str))
+        #Check set_plugins
+        self.vid.set_plugins(8)
+        self.failIf(isinstance(self.vid.plugins, dict))
+        plugs = {'get': "mplayer", 'parse': "mplayer", 'plot': "matplotlib"}
+        self.vid.set_plugins(plugs)
+        self.failUnless(isinstance(self.vid.plugins, dict))
 
         #Check set_framerate
         self.vid.set_framerate(8)
@@ -614,7 +620,11 @@ class testParams(unittest.TestCase):
         self.fol.in_path = folder
         self.fol.extensions = ("py",)
         self.fol.out_path = folder
-        self.fol.software = "mplayer"
+        self.fol.plugins = {
+            'get': "mplayer",
+            'parse': "mplayer",
+            'plot': "matplotlib"
+            }
         self.fol.framerate = 8
         self.fol.display = False
         self.fol.save = True

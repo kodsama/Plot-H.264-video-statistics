@@ -7,6 +7,7 @@ from os import path, remove, devnull
 from io import open as iopen
 from subprocess import Popen
 from time import sleep
+import unittest
 
 def get(in_file, out_path, fps):
     """
@@ -16,13 +17,13 @@ def get(in_file, out_path, fps):
     if (not isinstance(in_file, str)
         or not isinstance(out_path, str)
         or not isinstance(fps, int)):
-        print "One of the parameter is incorrect !"
+        print("One of the parameter is incorrect !")
         return -1
     if not path.isfile(in_file):
-        print "in_file and/or out_path doesn't exist"
+        print("in_file and/or out_path doesn't exist")
         return -1
     if fps < 1 or fps > 240:
-        print "The framerate provided is incorrect"
+        print("The framerate provided is incorrect")
         return -1
 
     args = []
@@ -39,7 +40,7 @@ def get(in_file, out_path, fps):
                         (path.splitext(path.basename(in_file))[0] +
                         "_mplayer_error.log"))
 
-    print "Mplayer gets stats from \"%s\"" % path.basename(in_file)
+    print("Mplayer gets stats from \"%s\"" % path.basename(in_file))
     with iopen(fname, 'wb') as writer, iopen(fname, 'rb', 1) as reader:
         process = Popen(command,
                         shell=True,
@@ -50,7 +51,7 @@ def get(in_file, out_path, fps):
             err = reader.read()
             if len(err) > 0:
                 if "MPlayer interrupted" in err:
-                    print "It seems mplayer crashed..."
+                    print("It seems mplayer crashed...")
                     process.kill()
                     return -1
             sleep(0.5)
@@ -62,5 +63,16 @@ def get(in_file, out_path, fps):
         pass
     return 0
 
+
+class testGetMplayerPlugin(unittest.TestCase):
+    """
+    Unittest
+    """
+    def test_get(self):
+        """
+        unittest for load_from_dict
+        """
+        #TODO
+
 if __name__ == "__main__":
-    print "This part is not meant to be called directly"
+    unittest.main()

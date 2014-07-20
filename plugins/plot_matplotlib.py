@@ -7,12 +7,13 @@ from os import path
 from numpy import average, amin, amax, count_nonzero, nan
 from matplotlib import pyplot as plt
 from matplotlib import mlab
+import unittest
 
 fig = None
 plot_text = None
 plots = []
 
-def plot_graph(params, x_val, y_val, texts):
+def plot(params, x_val, y_val, texts):
     """
     Plot graph with data, returns the pointer to the plot
     Input:
@@ -33,16 +34,16 @@ def plot_graph(params, x_val, y_val, texts):
     """
     #Check that we have a dictionnary
     if not isinstance(params, dict):
-        print "Expected a dictionary ! not a %s" % type(txt)
+        print("Expected a dictionary ! not a %s" % type(txt))
         return -1
 
     #Create plot
     if not params.get('x_pos') or not params.get('y_pos'):
-        print "Please provide coordinates"
+        print("Please provide coordinates")
         return -1
     if (not isinstance(params.get('x_pos'), tuple) or
         not isinstance(params.get('y_pos'), tuple)):
-        print "Please provide correct coordinates"
+        print("Please provide correct coordinates")
         return -1
 
     if params.get('rowspan') and params.get('colspan'):
@@ -69,15 +70,15 @@ def plot_graph(params, x_val, y_val, texts):
 
     #Check that we have a list of dictionnaries
     if y_val is None or not isinstance(y_val, list):
-        print "Expected a list ! not a %s" % type(y_val)
+        print("Expected a list ! not a %s" % type(y_val))
         return -1
     #Plot everything available data for this graph
     for val in y_val:
         if not isinstance(val, dict):
-            print "Expected a dictionary ! not a %s" % type(val)
+            print("Expected a dictionary ! not a %s" % type(val))
             continue
         if len(val.get('data', 0)) != len(x_val):
-            print "Invalid val size (x:%d, y:%d)" % (len(x_val), len(val))
+            print("Invalid val size (x:%d, y:%d)" % (len(x_val), len(val)))
             continue
 
         #Create plot
@@ -93,7 +94,7 @@ def plot_graph(params, x_val, y_val, texts):
     if texts is not None and isinstance(texts, list):
         for txt in texts:
             if not isinstance(txt, dict):
-                print "Expected a dictionary ! not a %s" % type(txt)
+                print("Expected a dictionary ! not a %s" % type(txt))
                 continue
             if txt.get('text') and len(txt.get('text')) > 0:
                 graph.text(txt.get('x_pos', 1.0), txt.get('y_pos', 1.0),
@@ -104,8 +105,19 @@ def plot_graph(params, x_val, y_val, texts):
                     alpha=txt.get('alpha', 1.0),
                     transform=graph.transAxes)
             else:
-                print "this string doesn't contain any text ?!"
+                print("this string doesn't contain any text ?!")
     return graph
 
+
+class testPlotMatplotlibPlugin(unittest.TestCase):
+    """
+    Unittest
+    """
+    def test_plot(self):
+        """
+        unittest for plot
+        """
+        #TODO
+
 if __name__ == "__main__":
-    print "This part is not meant to be called directly"
+    unittest.main()

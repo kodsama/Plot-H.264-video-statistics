@@ -6,7 +6,8 @@ Gets data from a video (most likely H.264 stream) using mplayer and plots it
 import argparse
 from os import path, remove
 from params import VideoParameters, FolderOfVideos
-from common import delete_files_in_dir, loadModules
+from common import delete_files_in_dir
+from plugin import loadPlugins
 import get
 import plot
 
@@ -80,9 +81,10 @@ def video_stat_plot(args):
     """
     Calls the functions for plotting the video statistics
     """
-    # Load used plugins
-    args['software'] = 'mplayer'
-    plugins = loadModules(args['software'])
+    # Load plugins to use TODO
+    plugs = {'get': "mplayer", 'parse': "mplayer", 'plot': "matplotlib"}
+    args['plugins'] = plugs
+    #plugins = loadPlugins(args)
 
     #Check parameters
     if path.isfile(args['in_path']):
@@ -117,7 +119,6 @@ def video_stat_plot(args):
         delete_files_in_dir(path.dirname(path.realpath(__file__)),
                             ("stats", "log"))
     return
-
 
 
 if __name__ == "__main__":

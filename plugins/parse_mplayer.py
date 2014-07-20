@@ -6,6 +6,7 @@ Python plugin that parses a mplayer vstat file
 from os import path
 from numpy import average, count_nonzero, nan
 from matplotlib import mlab
+import unittest
 
 class PerFrameTypeData(object):
     """
@@ -98,7 +99,7 @@ def save_by_type(data, typ, per_frame_data):
         per_frame_data.frames.pframe.append(default)
         per_frame_data.frames.bframe.append(value)
     else:
-        print "Undefined frame type, not adding data :s"
+        print("Undefined frame type, not adding data :s")
         return -1
     return 0
 
@@ -111,7 +112,7 @@ def compute_average(out, x, y, framerate, seconds, mult, div):
     goback = 0
     values = framerate * seconds
     if len(x) < 1 or values < 1:
-        print "x values, framerate or seconds are non existant !"
+        print("x values, framerate or seconds are non existant !")
         return -1
     for fr in x[:-1]:
         if fr < values:
@@ -141,7 +142,7 @@ def compute_average(out, x, y, framerate, seconds, mult, div):
         elif y.frames.bframe[fr] is not nan:
             save_by_type(sec_ave, 'B', out)
         else:
-            print "Do not know which frame type to append data to"
+            print("Do not know which frame type to append data to")
     return 0
 
 def parse(stat_file):
@@ -163,13 +164,13 @@ def parse(stat_file):
     try:
         csv = mlab.csv2rec(stat_file, comments='*', delimiter=' ')
     except IndexError:
-        print "File seems empty !"
+        print("File seems empty !")
         return -1
     except OSError:
-        print "File doesn't exist !"
+        print("File doesn't exist !")
         return -1
     if csv is None:
-        print "Error when opening file !"
+        print("Error when opening file !")
         return -1
 
     data.frames = 1
@@ -183,7 +184,7 @@ def parse(stat_file):
             if (current_qp > 1 and current_qp < 51):
                 save_by_type(current_qp, fr_type, data.qp)
             else:
-                print "QP isn't sane, skipping frame"
+                print("QP isn't sane, skipping frame")
                 break
             #Frame size
             current_frame_size = int(line[frame_size])
@@ -197,7 +198,7 @@ def parse(stat_file):
             data.frames += 1
 
         except AttributeError:
-            print "WARNING: Unexpected data after frame %d" % frames
+            print("WARNING: Unexpected data after frame %d" % frames)
             break
 
     #Get stats about retrieved data
@@ -208,5 +209,12 @@ def parse(stat_file):
 
     return data
 
+
+class testParseMplayerPlugin(unittest.TestCase):
+    """
+    Unittest
+    """
+    #TODO
+
 if __name__ == "__main__":
-    print "This part is not meant to be called directly"
+    unittest.main()

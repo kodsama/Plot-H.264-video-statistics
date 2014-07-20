@@ -9,28 +9,34 @@ from matplotlib import pyplot as plt
 from matplotlib import mlab
 from params import VideoParameters, FolderOfVideos
 #TODO: Import only specified modules and change name of it to generic
+import plugins.parse_mplayer as parse_plugin
+import plugins.plot_matplotlib as plot_plugin
+import unittest
 
 def plot_single_vid_stats(par):
     """
     Plot a single video stats data
     """
+    if not isinstance(par, VideoParameters):
+        print("plot_single_vid_stats:%s is not %s" % (type(par), VideoParameters))
+        return -1
     #
     #Check that we are good to go
     #
     try:
         par.check_if_good_to_plot()
     except:
-        print "Error checking if good to plot, is object VideoParameters ?"
+        print("Error checking if good to plot, is object VideoParameters ?")
         return -1
     if not par.good_to_plot:
-        print "Missing parameters to plot video"
+        print("Missing parameters to plot video")
         return -1
 
     #
     #Parse vstat file
     #
-    print (">>> Starting plot of %s" % par.stat_file)
-    data = parse_mplayer.parse(par.stat_file)
+    print(">>> Starting plot of %s" % par.stat_file)
+    data = parse_plugin.parse(par.stat_file)
 
     #
     #Create picture title
@@ -46,13 +52,13 @@ def plot_single_vid_stats(par):
     #
     #Create instant bitrate data
     #
-    x_val = range(1, data.frames)
+    x_val = list(range(1, data.frames))
     targ = par.bitrate_target*0.95
     maxrate = [par.bitrate_target for fr in x_val]
     targrate = [targ for fr in x_val]
-    calc_bitrate = parse_mplayer.PerFrameData()
+    calc_bitrate = parse_plugin.PerFrameData()
 
-    parse_mplayer.compute_average(calc_bitrate, x_val, data.size,
+    parse_plugin.compute_average(calc_bitrate, x_val, data.size,
                                   par.framerate, par.window, 8, 1024)
 
     calc_bitrate.find_margins()
@@ -122,11 +128,11 @@ def plot_single_vid_stats(par):
         'text' : 'QP average: %d' % (data.qp.ave.uframe)
         })
     #Draw QP plot
-    plot = plot_matplotlib.plot_graph(params, x_val, y_val, text)
-    if plot < 0:
-        print "Error printing %s" % params.get('title', 'None')
+    plotted = plot_plugin.plot(params, x_val, y_val, text)
+    if plotted < 0:
+        print("Error printing %s" % params.get('title', 'None'))
     else:
-        plots.append(plot)
+        plots.append(plotted)
 
     #Create Mplayer provided bitrate data
     y_val = []
@@ -194,11 +200,11 @@ def plot_single_vid_stats(par):
                     mplay_over_pcent, mplay_fr_over_max, mplay_over_num)
         })
     #Draw Mplayer provided bitrate plot
-    plot = plot_matplotlib.plot_graph(params, x_val, y_val, text)
-    if plot < 0:
-        print "Error printing %s" % params.get('title', 'None')
+    plotted = plot_plugin.plot(params, x_val, y_val, text)
+    if plotted < 0:
+        print("Error printing %s" % params.get('title', 'None'))
     else:
-        plots.append(plot)
+        plots.append(plotted)
 
     #Create size data
     y_val = []
@@ -243,9 +249,9 @@ def plot_single_vid_stats(par):
             }
         y_val.append(to_plot)
     #Draw size plot
-    plot = plot_matplotlib.plot_graph(params, x_val, y_val, None)
+    plot = plot_plugin.plot(params, x_val, y_val, None)
     if plot < 0:
-        print "Error printing %s" % params.get('title', 'None')
+        print("Error printing %s" % params.get('title', 'None'))
     else:
         plots.append(plot)
 
@@ -311,11 +317,11 @@ def plot_single_vid_stats(par):
             }
         y_val.append(to_plot)
     #Draw Mplayer average plot
-    plot = plot_matplotlib.plot_graph(params, x_val, y_val, None)
-    if plot < 0:
-        print "Error printing %s" % params.get('title', 'None')
+    plotted = plot_plugin.plot(params, x_val, y_val, None)
+    if plotted < 0:
+        print("Error printing %s" % params.get('title', 'None'))
     else:
-        plots.append(plot)
+        plots.append(plotted)
 
     #Create custom bitrate frames
     y_val = []
@@ -383,11 +389,11 @@ def plot_single_vid_stats(par):
                     br_over_pcent, br_fr_above_maxi, br_over_num)
         })
     #Draw custom bitrate plot
-    plot = plot_matplotlib.plot_graph(params, x_val, y_val, text)
-    if plot < 0:
-        print "Error printing %s" % params.get('title', 'None')
+    plotted = plot_plugin.plot(params, x_val, y_val, text)
+    if plotted < 0:
+        print("Error printing %s" % params.get('title', 'None'))
     else:
-        plots.append(plot)
+        plots.append(plotted)
 
     fig.tight_layout()
     fig.subplots_adjust(top=0.94)
@@ -404,18 +410,21 @@ def plot_single_vid_stats(par):
     #
     if par.display:
         plt.show()
-    print (">>> Finished plotting %s" % par.stat_file)
+    print(">>> Finished plotting %s" % par.stat_file)
     return 0
 
 def plot_multiple_vid_stats(par):
     """
     Plot every scenarios
     """
+    if not isinstance(par, FolderOfVideos):
+        print("plot_multiple_vid_stats:%s is not %s" % (type(par), FolderOfVideos))
+        return -1
     #Get every stat files in directory
     errors = 0
     for files in par.videos:
         filename = path.split(files.in_file)[1]
-        print "Processing %s" % filename
+        print("Processing %s" % filename)
         if plot_single_vid_stats(files) < 0:
             errors += 1
     return errors
@@ -430,9 +439,35 @@ def plot_vid_stats(par):
     elif isinstance(par, VideoParameters):
         ret = plot_single_vid_stats(par)
     else:
-        print "Object type not handled"
+        print("Object type not handled")
         return -1
     return ret
 
+
+class testPlot(unittest.TestCase):
+    """
+    Unittest
+    """
+    def test_plot_vid_stats(self):
+        """
+        unittest for plot_vid_stats
+        """
+        self.failIf(plot_vid_stats(8) > 0)
+        self.failIf(plot_vid_stats("Duh") > 0)
+
+    def test_plot_multiple_vid_stats(self):
+        """
+        unittest for plot_multiple_vid_stats
+        """
+        self.failIf(plot_multiple_vid_stats(8) > 0)
+        self.failIf(plot_multiple_vid_stats("Duh") > 0)
+
+    def test_plot_single_vid_stats(self):
+        """
+        unittest for plot_single_vid_stats
+        """
+        self.failIf(plot_single_vid_stats(8) > 0)
+        self.failIf(plot_single_vid_stats("Duh") > 0)
+
 if __name__ == "__main__":
-    print("This part is not meant to be called directly")
+    unittest.main()
