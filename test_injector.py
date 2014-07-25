@@ -23,24 +23,31 @@ class get2(object):
         print("Loaded get2 !")
         return
 
-@inject.param('get', get1)
-def get_from_plugin(get):
+#@inject.param('get', get1) #Inject parameter
+def get_from_plugin():
+    get = inject.instance('get') #Inject instance
     print get.display()
     return
 
 def load_plugins(plugin_name):
-    print("Load plugins")
+    print("Try to load plugin %s" % plugin_name)
+    #Create shared injector
+    inject.configure(my_config) #Optional parameter my_config
     return
 
-#def my_config(binder):
-    #binder.install(my_config)  # Add bindings from another config.
-    #binder.bind('getbind', get2)
-    #return
+def my_config(binder):
+    name = "get2" #TODO: How to pass on this string/instance ?
+    if name == "get1":
+        binder.bind('get', get1())
+    elif name == "get2":
+        binder.bind('get', get2())
+    return binder
 
 def main():
-    print "Main"
-    inject.configure(None) #What ?
-    load_plugins("get1")
+    print ("inject path: %s" % inject.__file__)
+    #Choose plugin to load
+    load_plugins("get2")
+    #Get
     get_from_plugin()
     return
 
