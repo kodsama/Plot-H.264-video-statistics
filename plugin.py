@@ -10,18 +10,13 @@ import unittest
 
 class loadPlugins (object):
 
-    def __init__(self):
+    def __init__(self, plugin_dict=None):
         #Indicates if at least get, parse and plot plugins have been found
         self.good_to_go = False
         #Contains the plugins link
         self.plugins = {}
-
-    def __init__(self, plugin_dict):
-        #Indicates if at least get, parse and plot plugins have been found
-        self.good_to_go = False
-        #Contains the plugins link
-        self.plugins = {}
-        ret = self.load_from_dict(plugin_dict)
+        if isinstance(plugin_dict, dict):
+            ret = self.load_from_dict(plugin_dict)
 
     def load_from_dict(self, plugin_dict):
         """
