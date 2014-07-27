@@ -7,78 +7,89 @@ from os import path
 from common import list_files_in_dir
 from re import search
 import unittest
+import inject
 
-class loadPlugins (object):
+__plugins_name = {}
+__good_to_go = False
 
-    def __init__(self, plugin_dict=None):
-        #Indicates if at least get, parse and plot plugins have been found
-        self.good_to_go = False
-        #Contains the plugins link
-        self.plugins = {}
-        if isinstance(plugin_dict, dict):
-            ret = self.load_from_dict(plugin_dict)
+def plugins_binding(binder):
+    for plug in __plugins_name:
+        plugin = "plugins." + str(__plugins_name[plug])
+        print ("load plugin %s:%s" % (plug, plugin)) #TEST
+        binder.bind('get', __import__(plugin, fromlist = ["*"]))
+    return 0
 
-    def load_from_dict(self, plugin_dict):
-        """
-        Loads plugins from a dictionnary. 
-        The key is the plugin type, value is the string to search
-        For success, at least get, parse and plot must be loaded
-        """
-        if not isinstance(plugin_dict, dict):
-            print("plugins__init__:%s is not %s" % (type(plugin_dict), dict))
-            return -1
-        #Go through plugins to load
-        plugins_loaded = 0
-        for key, value in list(plugin_dict.items()):
-            if search('(get|parse|plot)', key) is not None:
-                regex = ''.join([i for i in key if not i.isdigit()])
-                regex = '%s.*%s' %(regex, str(value))
-                plg = self.load_plugin(regex)
-                if plg is not None and plg > 0:
-                    self.plugins[key] = plg
+def load_from_dict(plugin_dict):
+    """
+    Loads plugins from a dictionnary. 
+    The key is the plugin type, value is the string to search
+    For success, at least get, parse and plot must be loaded
+    """
+    global __plugins_name
+    if not isinstance(plugin_dict, dict):
+        print("plugins__init__:%s is not %s" % (type(plugin_dict), dict))
+        return -1
+    #Go through plugins to load
+    plugins_loaded = 0
+    for key, value in list(plugin_dict.items()):
+        if search('(get|parse|plot)', key) is not None:
+            regex = ''.join([i for i in key if not i.isdigit()])
+            regex = '%s.*%s' %(regex, str(value))
+            plg = search_plugin(regex)
+            if isinstance(plg, str):
+                if not key in __plugins_name:
+                    __plugins_name[key] = plg
                     plugins_loaded += 1
+                    print("%s plugin added as \'%s\'" %(__plugins_name[key], key)) #TEST
+                else:
+                    print("\'%s\' already exists as %s" %(key, __plugins_name[key]))
 
-        #Check that we loaded everything (or at list the needed ones)
-        self.check_good_to_go()
-        if not self.good_to_go:
-            print("plugins__init__: Missing plugin to go further")
-            return -1
-        elif plugins_loaded < len(plugin_dict):
-            print("plugins__init__: Could not load some plugins")
-            print("plugins__init__: get, parse, plot loaded, continue anyway")
-        return 0
+    #Check that we loaded everything (or at list the needed ones)
+    check___good_to_go()
+    if not __good_to_go:
+        print("plugins__init__: Missing plugin to go further")
+        return -1
+    elif plugins_loaded < len(plugin_dict):
+        print("plugins__init__: Could not load some plugins")
+        print("plugins__init__: get, parse, plot loaded, continue anyway")
+    #Create shared injector and linked plugins
+    inject.configure(plugins_binding)
+    return 0
 
-    def check_good_to_go(self):
-        """
-        Check that we loaded at least the get, parse and plot plugin
-        Return True if so, False otherwise (write this to variable too)
-        """
-        if (not 'get' in self.plugins or
-            not 'parse' in self.plugins or
-            not 'plot' in self.plugins):
-            self.good_to_go = False
-            return False
-        return True
+def check___good_to_go():
+    """
+    Check that we loaded at least the get, parse and plot plugin
+    Return True if so, False otherwise (write this to variable too)
+    """
+    global __good_to_go
+    if (not 'get' in __plugins_name or
+        not 'parse' in __plugins_name or
+        not 'plot' in __plugins_name):
+        __good_to_go = False
+        return False
+    else:
+        __good_to_go = True
+    return True
 
-    def load_plugin(self, plugin_regex):
-        """
-        Load a plugin by its name, if more than one is found, returns None
-        """
-        folder = path.join(path.dirname(path.abspath(__file__)), 'plugins')
-        res = -1
-        # check subfolders
-        lst = list_files_in_dir(folder, ('py',))
-        to_load = []
-        for plugin in lst:
-            filename = path.split(plugin)[1]
-            if search(plugin_regex, filename) is not None:
-                to_load.append(filename[:-3])
-        # load the module
-        if len(to_load) == 1:
-            res = __import__(str(to_load), fromlist = ["*"])
-        else:
-            print("to_load: want to add %d plugins..." % len(to_load))
-        return res
+def search_plugin(plugin_regex):
+    """
+    Load a plugin by its name, if more than one is found, returns None
+    """
+    folder = path.join(path.dirname(path.abspath(__file__)), 'plugins')
+    res = None
+    # check subfolders
+    lst = list_files_in_dir(folder, ('py',))
+    to_load = []
+    for plugin in lst:
+        filename = path.split(plugin)[1]
+        if search(plugin_regex, filename) is not None:
+            to_load.append(filename[:-3])
+    # Return the module if single
+    if len(to_load) == 1:
+        res = str(to_load)
+    else:
+        print("to_load: want to add %d plugins..." % len(to_load))
+    return res
 
 
 class testPlugin(unittest.TestCase):
@@ -91,9 +102,9 @@ class testPlugin(unittest.TestCase):
         """
         #TODO
 
-    def test_check_good_to_go(self):
+    def test_check___good_to_go(self):
         """
-        unittest for check_good_to_go
+        unittest for check___good_to_go
         """
         #TODO
 
