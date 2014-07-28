@@ -46,6 +46,8 @@ Usage
     $ ./cli.py -i input/file.mp4 -d -f 10 -w 4
     $ Display statistics from a file with logarithmic scale for the y axis
     $ ./cli.py -i input/file.mp4 -d -sc log
+    $ Set the get plugin and parse plugin to use (then uses default as plot)
+    $ ./cli.py -i input/file.mp4 -d -p get=mplayer parse=mplayer
 
 Files
 -----
@@ -53,6 +55,7 @@ Files
 * plot.py : plotting functions, get data from mplayer vstats files
 * common.py : contains common general usage functions
 * params.py : contains the objects used by the functions
+* plugin.py : plugins injection handler
 * cli.py : wrapper for CLI calls
 * INSTALL.sh : installation shell script (installs dependencies)
 * README.md : this file, contains the readme
@@ -63,5 +66,6 @@ Dependencies
 
 * mplayer (>= 1.0 and < 2.0)
 * python (>= 2.6 and < 3.0)
-* python-matplotlib
-* python-numpy
+* matplotlib (python module)
+* numpy (python module)
+* inject (python module)

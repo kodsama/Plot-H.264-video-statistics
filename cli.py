@@ -82,6 +82,13 @@ def parse_arguments():
 
     #Format plugins dictionary
     args['plugins'] = dict(item.split("=") for item in args['plugins'])
+    #Check that the 3 minimal plugins are provided, otherwise use default
+    if not 'get' in args['plugins']:
+        args['plugins']['get'] = "mplayer"
+    if not 'parse' in args['plugins']:
+        args['plugins']['parse'] = "mplayer"
+    if not 'plot' in args['plugins']:
+        args['plugins']['plot'] = "matplotlib"
 
     return args
 
@@ -91,7 +98,9 @@ def video_stat_plot(args):
     Calls the functions for plotting the video statistics
     """
     #Load plugins to use
-    plugin.load_from_dict(args['plugins'])
+    if plugin.load_from_dict(args['plugins']) < 0:
+        print("Error loading plugins")
+        return -1
 
     #Check parameters
     if path.isfile(args['in_path']):
