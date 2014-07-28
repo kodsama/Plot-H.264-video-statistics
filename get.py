@@ -3,10 +3,7 @@
 """
 Gets data from a video (most likely H.264 stream) using mplayer and plots it
 """
-from os import path, chdir, rename, remove, devnull
-from io import open as iopen
-from subprocess import Popen
-from time import sleep
+from os import path, chdir, rename
 from params import VideoParameters, FolderOfVideos
 from glob import glob
 from time import ctime
@@ -63,7 +60,7 @@ def get_multiple_vid(par):
         filename = path.split(files.in_file)[1]
         print("Processing %s" % filename)
         if get_single_vid(par=files) < 0:
-            errors += 1;
+            errors += 1
     return errors
 
 def get_single_vid(par):
@@ -116,7 +113,7 @@ def get_single_vid(par):
     return result
 
 
-class testGet(unittest.TestCase):
+class TestGet(unittest.TestCase):
     """
     Unittest
     """

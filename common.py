@@ -3,8 +3,7 @@
 """
 Functions used by other parts of the project
 """
-from os import path, walk, remove, sep
-from sys import path as syspath
+from os import path, walk, remove
 import unittest
 
 def list_files_in_dir(root_path, filetypes):
@@ -67,7 +66,7 @@ def true_or_false(arg):
         return True
 
 
-class testCommon(unittest.TestCase):
+class TestCommon(unittest.TestCase):
     """
     Unittest
     """
@@ -75,7 +74,7 @@ class testCommon(unittest.TestCase):
         """
         unittest for list_files_in_dir
         """
-        #Check success (parent shoudl have python files)
+        #Check success (parent should have python files)
         folder = path.dirname(path.realpath(__file__))
         res = list_files_in_dir(folder, ('py',))
         self.failUnless(isinstance(res, list))
@@ -96,7 +95,7 @@ class testCommon(unittest.TestCase):
         self.failIf(true_or_false('False'))
         self.failUnless(true_or_false(10) < 0)
 
-    #TODO: delete_files_in_dir unittest
+    #Missing delete_files_in_dir unittest as it needs files to delete
 
 if __name__ == "__main__":
     unittest.main()

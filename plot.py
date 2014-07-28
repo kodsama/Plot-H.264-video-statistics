@@ -4,19 +4,18 @@
 Python script that plots video data from mplayer
 """
 from os import path
-from numpy import average, amin, amax, count_nonzero, nan
 from matplotlib import pyplot as plt
 from matplotlib import mlab
 from params import VideoParameters, FolderOfVideos
 import unittest
 import inject
 
-def plot_single_vid_stats(par):
+def plot_single_stats(par):
     """
     Plot a single video stats data
     """
     if not isinstance(par, VideoParameters):
-        print("plot_single_vid_stats:%s is not %s" % (type(par), VideoParameters))
+        print("plot_single_stats:%s is not %s" % (type(par), VideoParameters))
         return -1
     #
     #Check that we are good to go
@@ -197,8 +196,12 @@ def plot_single_vid_stats(par):
         'y_pos' : 1.01,
         'size' : 12,
         'alpha' : 0.8,
-        'text' : 'Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (data.mplay_br.maxi.uframe,
-                    mplay_over_pcent, mplay_fr_over_max, mplay_over_num)
+        'text' : 'Bitrate Max: %d (%d pcent overshoot)\n \
+                 Frames above max bitrate: %d (%d pcent)' \
+                 % (data.mplay_br.maxi.uframe,
+                    mplay_over_pcent,
+                    mplay_fr_over_max,
+                    mplay_over_num)
         })
     #Draw Mplayer provided bitrate plot
     plotted = plot_plugin.plot(params, x_val, y_val, text)
@@ -386,8 +389,12 @@ def plot_single_vid_stats(par):
         'y_pos' : 1.01,
         'size' : 12,
         'alpha' : 0.8,
-        'text' : 'Bitrate Max: %d (%d pcent overshoot)\nFrames above max bitrate: %d (%d pcent)' % (calc_bitrate.maxi.uframe,
-                    br_over_pcent, br_fr_above_maxi, br_over_num)
+        'text' : 'Bitrate Max: %d (%d pcent overshoot)\n \
+                 Frames above max bitrate: %d (%d pcent)' \
+                 % (calc_bitrate.maxi.uframe,
+                    br_over_pcent,
+                    br_fr_above_maxi,
+                    br_over_num)
         })
     #Draw custom bitrate plot
     plotted = plot_plugin.plot(params, x_val, y_val, text)
@@ -414,19 +421,19 @@ def plot_single_vid_stats(par):
     print(">>> Finished plotting %s" % par.stat_file)
     return 0
 
-def plot_multiple_vid_stats(par):
+def plot_multiple_stats(par):
     """
     Plot every scenarios
     """
     if not isinstance(par, FolderOfVideos):
-        print("plot_multiple_vid_stats:%s is not %s" % (type(par), FolderOfVideos))
+        print("plot_multiple_stats:%s is not %s" % (type(par), FolderOfVideos))
         return -1
     #Get every stat files in directory
     errors = 0
     for files in par.videos:
         filename = path.split(files.in_file)[1]
         print("Processing %s" % filename)
-        if plot_single_vid_stats(files) < 0:
+        if plot_single_stats(files) < 0:
             errors += 1
     return errors
 
@@ -436,16 +443,16 @@ def plot_vid_stats(par):
     """
     ret = -1
     if isinstance(par, FolderOfVideos):
-        ret = plot_multiple_vid_stats(par)
+        ret = plot_multiple_stats(par)
     elif isinstance(par, VideoParameters):
-        ret = plot_single_vid_stats(par)
+        ret = plot_single_stats(par)
     else:
         print("Object type not handled")
         return -1
     return ret
 
 
-class testPlot(unittest.TestCase):
+class TestPlot(unittest.TestCase):
     """
     Unittest
     """
@@ -456,19 +463,19 @@ class testPlot(unittest.TestCase):
         self.failIf(plot_vid_stats(8) > 0)
         self.failIf(plot_vid_stats("Duh") > 0)
 
-    def test_plot_multiple_vid_stats(self):
+    def test_plot_multiple_stats(self):
         """
-        unittest for plot_multiple_vid_stats
+        unittest for plot_multiple_stats
         """
-        self.failIf(plot_multiple_vid_stats(8) > 0)
-        self.failIf(plot_multiple_vid_stats("Duh") > 0)
+        self.failIf(plot_multiple_stats(8) > 0)
+        self.failIf(plot_multiple_stats("Duh") > 0)
 
-    def test_plot_single_vid_stats(self):
+    def test_plot_single_stats(self):
         """
-        unittest for plot_single_vid_stats
+        unittest for plot_single_stats
         """
-        self.failIf(plot_single_vid_stats(8) > 0)
-        self.failIf(plot_single_vid_stats("Duh") > 0)
+        self.failIf(plot_single_stats(8) > 0)
+        self.failIf(plot_single_stats("Duh") > 0)
 
 if __name__ == "__main__":
     unittest.main()

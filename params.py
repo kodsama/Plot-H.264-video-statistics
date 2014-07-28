@@ -86,7 +86,7 @@ class VideoParameters(object):
         Parameters must be set through the class functions to ensure
         that they are the correct type
         """
-        if (not isinstance(self.stat_file, str) or 
+        if (not isinstance(self.stat_file, str) or
             not isinstance(self.framerate, int)):
             self.good_to_plot = False
         elif self.display == False and self.save == False:
@@ -200,7 +200,7 @@ class VideoParameters(object):
         Set plugins to use
         """
         if isinstance(dictionnary, dict):
-            for key, value in list(dictionnary.items()):
+            for value in dictionnary:
                 self.plugins = dictionnary.copy()
         else:
             print("plugins:%s is not %s" % (type(dictionnary), dict))
@@ -291,7 +291,7 @@ class VideoParameters(object):
         Check and set the save parameter
         """
         if isinstance(boolean, bool):
-             self.create_out_dir = boolean
+            self.create_out_dir = boolean
         else:
             print("create_out_dir:%s is not %s" % (type(boolean), bool))
             self.create_out_dir = None
@@ -421,6 +421,9 @@ class FolderOfVideos(VideoParameters):
         return 0
 
     def set_extensions (self, ext_list):
+        """
+        Check and set the extensions to search for
+        """
         if isinstance(ext_list, (list, tuple)):
             self.extensions = ext_list
         else:
@@ -429,6 +432,9 @@ class FolderOfVideos(VideoParameters):
         return 0
 
     def create_video_tree(self):
+        """
+        Create a tree of VideoParameters for each videos to process
+        """
         in_path_list = list_files_in_dir(self.in_path, self.extensions)
         print("Found %d file(s)." % len(in_path_list))
         #Create dictionnary with options from daddy class
@@ -465,7 +471,7 @@ class FolderOfVideos(VideoParameters):
         return 0
 
 
-class testParams(unittest.TestCase):
+class TestParams(unittest.TestCase):
     """
     Unittest
     """
@@ -533,8 +539,8 @@ class testParams(unittest.TestCase):
         self.vid.set_framerate("mplayer")
         self.failIf(isinstance(self.vid.framerate, (int, str)))
         self.vid.set_framerate(0)
-        self.failIf(isinstance(self.vid.framerate, int) 
-                    and self.vid.framerate < 1)
+        self.failIf(isinstance(self.vid.framerate, int) and
+                    self.vid.framerate < 1)
 
         #Check set_display
         self.vid.set_display(True)
@@ -631,7 +637,7 @@ class testParams(unittest.TestCase):
         self.fol.frametype_markers = 0
         self.fol.window = 1
         self.fol.gop_size = 10
-        self.bitrate_target = 50
+        self.fol.bitrate_target = 50
         self.fol.create_video_tree()
         self.failUnless(len(self.fol.videos) > 1)
 

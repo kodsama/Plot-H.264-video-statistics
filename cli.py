@@ -60,7 +60,12 @@ def parse_arguments():
                         help='Size of the window in seconds to compute values')
     parser.add_argument('-sc', '--scale_y', dest='scale_y',
                         type=str, required=False,
-                        default='linear', help='y-axis scale (linear, log, symlog)')
+                        default='linear',
+                        help='y-axis scale (linear, log, symlog)')
+    parser.add_argument('-p', '--plugins', dest='plugins',
+                    type=str, required=False, nargs='+',
+                    default=("get=mplayer", "parse=mplayer", "plot=matplotlib"),
+                    help='plugins to use, example: get=mplayer plot=mplayer')
 
     args = vars(parser.parse_args())
 
@@ -74,6 +79,10 @@ def parse_arguments():
     if path.isdir(args['in_path']) and args['extensions'] == None:
         print("Please specify video file(s) extension(s)")
         return -1
+
+    #Format plugins dictionary
+    args['plugins'] = dict(item.split("=") for item in args['plugins'])
+
     return args
 
 
@@ -82,9 +91,7 @@ def video_stat_plot(args):
     Calls the functions for plotting the video statistics
     """
     #Load plugins to use
-    plugs = {'get': "mplayer", 'parse': "mplayer", 'plot': "matplotlib"}
-    args['plugins'] = plugs
-    plugin.load_from_dict(plugs)
+    plugin.load_from_dict(args['plugins'])
 
     #Check parameters
     if path.isfile(args['in_path']):
@@ -105,10 +112,10 @@ def video_stat_plot(args):
         ret = 999
     print("Plot encountered error(s) with %d file" % ret)
     #If we don't want to save, remove file
-    if args['save'] == False: 
+    if args['save'] == False:
         if isinstance(vid_properties, FolderOfVideos):
             for st_file in vid_properties.videos:
-                if (st_file.stat_file is not None and 
+                if (st_file.stat_file is not None and
                    path.exists(st_file.stat_file)):
                     remove(st_file.stat_file)
         elif isinstance(vid_properties, VideoParameters):
