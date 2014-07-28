@@ -10,9 +10,8 @@ from time import sleep
 from params import VideoParameters, FolderOfVideos
 from glob import glob
 from time import ctime
-#TODO: Import only specified modules and change name of it to generic
-import plugins.get_mplayer as get_plugin
 import unittest
+import inject
 
 def newest_file_in_path(root_path, file_reg):
     """
@@ -79,6 +78,8 @@ def get_single_vid(par):
     if not par.good_to_get:
         print("Missing parameters to fetch video")
         return -1
+    #Inject plugin
+    get_plugin = inject.instance('get')
 
     #Rebase script to out_path (to save the vstat files in correct location)
     if par.out_file is not None:

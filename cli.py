@@ -7,7 +7,7 @@ import argparse
 from os import path, remove
 from params import VideoParameters, FolderOfVideos
 from common import delete_files_in_dir
-from plugin import loadPlugins
+import plugin
 import get
 import plot
 
@@ -81,10 +81,10 @@ def video_stat_plot(args):
     """
     Calls the functions for plotting the video statistics
     """
-    # Load plugins to use TODO
+    #Load plugins to use
     plugs = {'get': "mplayer", 'parse': "mplayer", 'plot': "matplotlib"}
     args['plugins'] = plugs
-    #plugins = loadPlugins(args)
+    plugin.load_from_dict(plugs)
 
     #Check parameters
     if path.isfile(args['in_path']):

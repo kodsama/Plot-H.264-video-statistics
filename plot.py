@@ -8,10 +8,8 @@ from numpy import average, amin, amax, count_nonzero, nan
 from matplotlib import pyplot as plt
 from matplotlib import mlab
 from params import VideoParameters, FolderOfVideos
-#TODO: Import only specified modules and change name of it to generic
-import plugins.parse_mplayer as parse_plugin
-import plugins.plot_matplotlib as plot_plugin
 import unittest
+import inject
 
 def plot_single_vid_stats(par):
     """
@@ -31,6 +29,9 @@ def plot_single_vid_stats(par):
     if not par.good_to_plot:
         print("Missing parameters to plot video")
         return -1
+    #Inject plugins
+    parse_plugin = inject.instance('parse')
+    plot_plugin = inject.instance('plot')
 
     #
     #Parse vstat file

@@ -70,10 +70,9 @@ def check_good_to_go():
         not 'parse' in __plugins_name or
         not 'plot' in __plugins_name):
         __good_to_go = False
-        return False
     else:
         __good_to_go = True
-    return True
+    return __good_to_go
 
 def search_plugin(plugin_regex):
     """
