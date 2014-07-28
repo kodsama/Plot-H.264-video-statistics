@@ -13,10 +13,14 @@ __plugins_name = {}
 __good_to_go = False
 
 def plugins_binding(binder):
-    for plug in __plugins_name:
-        plugin = "plugins." + str(__plugins_name[plug])
+    for key, plug in __plugins_name.items():
+        if not isinstance(key, str) or not isinstance(plug, str):
+            print("plugins_binding:%s is not %s or" % (type(key), str))
+            print("                %s is not %s" % (type(plug), str))
+            continue
+        plugin = "%s.%s" % ("plugins", plug)
         print ("load plugin %s:%s" % (plug, plugin)) #TEST
-        binder.bind('get', __import__(plugin, fromlist = ["*"]))
+        binder.bind(key, __import__(plugin, fromlist = ["*"]))
     return 0
 
 def load_from_dict(plugin_dict):
@@ -31,7 +35,7 @@ def load_from_dict(plugin_dict):
         return -1
     #Go through plugins to load
     plugins_loaded = 0
-    for key, value in list(plugin_dict.items()):
+    for key, value in plugin_dict.items():
         if search('(get|parse|plot)', key) is not None:
             regex = ''.join([i for i in key if not i.isdigit()])
             regex = '%s.*%s' %(regex, str(value))
@@ -40,12 +44,12 @@ def load_from_dict(plugin_dict):
                 if not key in __plugins_name:
                     __plugins_name[key] = plg
                     plugins_loaded += 1
-                    print("%s plugin added as \'%s\'" %(__plugins_name[key], key)) #TEST
+                    print("\'%s\' plugin to add as \'%s\'" %(__plugins_name[key], key)) #TEST
                 else:
-                    print("\'%s\' already exists as %s" %(key, __plugins_name[key]))
+                    print("\'%s\' already exists as \'%s\'" %(key, __plugins_name[key]))
 
     #Check that we loaded everything (or at list the needed ones)
-    check___good_to_go()
+    check_good_to_go()
     if not __good_to_go:
         print("plugins__init__: Missing plugin to go further")
         return -1
@@ -56,7 +60,7 @@ def load_from_dict(plugin_dict):
     inject.configure(plugins_binding)
     return 0
 
-def check___good_to_go():
+def check_good_to_go():
     """
     Check that we loaded at least the get, parse and plot plugin
     Return True if so, False otherwise (write this to variable too)
@@ -86,7 +90,7 @@ def search_plugin(plugin_regex):
             to_load.append(filename[:-3])
     # Return the module if single
     if len(to_load) == 1:
-        res = str(to_load)
+        res = str(to_load[0])
     else:
         print("to_load: want to add %d plugins..." % len(to_load))
     return res
@@ -102,9 +106,9 @@ class testPlugin(unittest.TestCase):
         """
         #TODO
 
-    def test_check___good_to_go(self):
+    def test_check_good_to_go(self):
         """
-        unittest for check___good_to_go
+        unittest for check_good_to_go
         """
         #TODO
 
