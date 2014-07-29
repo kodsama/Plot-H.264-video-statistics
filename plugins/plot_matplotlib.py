@@ -3,17 +3,10 @@
 """
 Python plugin that plots using matplotlib
 """
-from os import path
-from numpy import average, amin, amax, count_nonzero, nan
 from matplotlib import pyplot as plt
-from matplotlib import mlab
 import unittest
 
-fig = None
-plot_text = None
-plots = []
-
-def plot(params, x_val, y_val, texts):
+def plot(params, x_val, y_vals, texts=None):
     """
     Plot graph with data, returns the pointer to the plot
     Input:
@@ -22,7 +15,7 @@ def plot(params, x_val, y_val, texts):
                 format: (title, x_label, Y_label)
         x_val: x axis data (array)
                 format: 1D array
-        y_val: y axis data (list of arrays and attached parameters)
+        y_vals: y axis data (list of arrays and attached parameters)
                 format: list of 1D array(s) (same length as x_val)
                         attached dictionnary with parameters
         texts: texts data (list of arrays and attached parameters)
@@ -34,7 +27,7 @@ def plot(params, x_val, y_val, texts):
     """
     #Check that we have a dictionnary
     if not isinstance(params, dict):
-        print("Expected a dictionary ! not a %s" % type(txt))
+        print("Expected a dictionary ! not a %s" % type(params))
         return -1
 
     #Create plot
@@ -46,12 +39,17 @@ def plot(params, x_val, y_val, texts):
         print("Please provide correct coordinates")
         return -1
 
-    if params.get('rowspan') and params.get('colspan'):
-        graph = plt.subplot2grid(params.get('x_pos'), params.get('y_pos'),
-                                    colspan=params.get('colspan'),
-                                    rowspan=params.get('rowspan'))
-    else:
-        graph = plt.subplot2grid(params.get('x_pos'), params.get('y_pos'))
+    try:
+        if params.get('rowspan') and params.get('colspan'):
+            graph = plt.subplot2grid(params.get('x_pos'), params.get('y_pos'),
+                                        colspan=params.get('colspan'),
+                                        rowspan=params.get('rowspan'))
+        else:
+            graph = plt.subplot2grid(params.get('x_pos'), params.get('y_pos'))
+    except ZeroDivisionError:
+        print ("Coordinates x:%s y:%s not valid" % (params.get('x_pos'),
+                                                    params.get('y_pos')))
+        return -1
 
     #Add custom limits ?
     if (params.get('lim_min') and params.get('lim_max')):
@@ -69,17 +67,18 @@ def plot(params, x_val, y_val, texts):
         graph.grid()
 
     #Check that we have a list of dictionnaries
-    if y_val is None or not isinstance(y_val, list):
-        print("Expected a list ! not a %s" % type(y_val))
+    if y_vals is None or not isinstance(y_vals, list):
+        print("Expected a list ! not a %s" % type(y_vals))
         return -1
     #Plot everything available data for this graph
-    for val in y_val:
+    for val in y_vals:
         if not isinstance(val, dict):
             print("Expected a dictionary ! not a %s" % type(val))
-            continue
+            return -1
         if len(val.get('data', 0)) != len(x_val):
-            print("Invalid val size (x:%d, y:%d)" % (len(x_val), len(val)))
-            continue
+            print("Invalid val size (x:%d, y:%d)" % (len(x_val),
+                                                     len(val.get('data', 0))))
+            return -1
 
         #Create plot
         graph.plot(x_val, val.get('data'),
@@ -94,7 +93,7 @@ def plot(params, x_val, y_val, texts):
     if texts is not None and isinstance(texts, list):
         for txt in texts:
             if not isinstance(txt, dict):
-                print("Expected a dictionary ! not a %s" % type(txt))
+                print("Expected a dictionary ! not a %s" % type(texts))
                 continue
             if txt.get('text') and len(txt.get('text')) > 0:
                 graph.text(txt.get('x_pos', 1.0), txt.get('y_pos', 1.0),
@@ -109,7 +108,7 @@ def plot(params, x_val, y_val, texts):
     return graph
 
 
-class testPlotMatplotlibPlugin(unittest.TestCase):
+class TestPlotMatplotlibPlugin(unittest.TestCase):
     """
     Unittest
     """
@@ -117,7 +116,20 @@ class testPlotMatplotlibPlugin(unittest.TestCase):
         """
         unittest for plot
         """
-        #TODO
+        #Stupid parameters
+        self.failIf(plot(None, None, None) > 0)
+        par = {'x_pos' : (1, 0), 'y_pos' : (0, 1)} #Wrong
+        self.failIf(plot(par, None, None) > 0)
+        par = {'x_pos' : (4, 2), 'y_pos' : (3, 1)} #Correct
+        self.failIf(plot(par, None, None) > 0)
+        xval = range(4)
+        yval = range(4)
+        self.failIf(plot(par, xval, yval) > 0)
+        yval = [{'data' : range(3)}]
+        self.failIf(plot(par, xval, yval) > 0)
+        #Working parameters
+        yval = [{'data' : range(len(xval))}]
+        self.failUnless(plot(par, xval, yval) > 0)
 
 if __name__ == "__main__":
     unittest.main()

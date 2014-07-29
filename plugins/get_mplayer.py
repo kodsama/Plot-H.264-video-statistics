@@ -60,11 +60,12 @@ def get(in_file, out_path, fps):
     try:
         remove(fname)
     except OSError:
+        print("get: OSError !")
         pass
     return 0
 
 
-class testGetMplayerPlugin(unittest.TestCase):
+class TestGetMplayerPlugin(unittest.TestCase):
     """
     Unittest
     """
@@ -72,7 +73,15 @@ class testGetMplayerPlugin(unittest.TestCase):
         """
         unittest for load_from_dict
         """
-        #TODO
+        #Stupid parameters
+        self.failUnless(get(None, None, None) < 0)
+        self.failUnless(get(8, 8, 8) < 0)
+        self.failUnless(get("str", "str", None) < 0)
+        self.failUnless(get("str", "str", 10) < 0)
+        #Working parameters
+        file_in = path.realpath(__file__)
+        folder = path.dirname(file_in)
+        self.failIf(get(file_in, folder, 10) < 0)
 
 if __name__ == "__main__":
     unittest.main()

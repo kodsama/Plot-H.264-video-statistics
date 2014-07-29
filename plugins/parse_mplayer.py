@@ -109,6 +109,20 @@ def compute_average(out, x, y, framerate, seconds, mult, div):
     mult and div are scaling parameters
     Average is done on framerate * seconds values
     """
+    if not isinstance(out, PerFrameData):
+        print("expected %s not %s" %("type PerFrameData", type(out)))
+        return -1
+    if not isinstance(x, list) or not isinstance(y, PerFrameData):
+        print("expected %s not %s" %(list, type(x)))
+        print("expected %s not %s" %("type VideoData", type(y)))
+        return -1
+    if (not isinstance(framerate, int) or framerate < 0 or
+        not isinstance(seconds, int) or seconds < 0 or
+        not isinstance(mult, int) or mult < 0 or
+        not isinstance(div, int) or div < 0):
+        print("framerate, seconds, mult, div should be a positive int")
+        return -1
+
     goback = 0
     values = framerate * seconds
     if len(x) < 1 or values < 1:
@@ -160,13 +174,17 @@ def parse(stat_file):
     ave_bitrate = 13
     frame_type = 15
 
+    if not isinstance(stat_file, str):
+        print("parse: stat_file is %s not %s" % (type(stat_file), str))
+        return -1
+
     #Open file
     try:
         csv = mlab.csv2rec(stat_file, comments='*', delimiter=' ')
-    except IndexError:
+    except IndexError as err:
         print("File seems empty !")
         return -1
-    except OSError:
+    except (OSError, IOError) as err:
         print("File doesn't exist !")
         return -1
     if csv is None:
@@ -197,9 +215,12 @@ def parse(stat_file):
             save_by_type(current_ave_br, fr_type, data.ave_br)
             data.frames += 1
 
-        except AttributeError:
-            print("WARNING: Unexpected data after frame %d" % frames)
+        except AttributeError as err:
+            print("%s: Unexpected data after frame %d" % (err, data.frames))
             break
+        except IndexError as err:
+            print("%s: Unexpected data after frame %d" % (err, data.frames))
+            return -1
 
     #Get stats about retrieved data
     data.qp.find_margins()
@@ -210,11 +231,43 @@ def parse(stat_file):
     return data
 
 
-class testParseMplayerPlugin(unittest.TestCase):
+class TestParseMplayerPlugin(unittest.TestCase):
     """
     Unittest
     """
-    #TODO
+    def test_parse(self):
+        """
+        unittest for parse
+        """
+        #Stupid parameters
+        self.failUnless(parse(None) < 0)
+        self.failUnless(parse(8) < 0)
+        self.failUnless(parse("str") < 0)
+        #Fails due to invalid stat file
+        file_in = path.realpath(__file__)
+        self.failUnless(parse("str") < 0)
+        #Missing working unittest as we need a statfile
+
+    def test_compute_average(self):
+        """
+        unittest for compute_average
+        """
+        #Stupid parameters
+        self.failUnless(compute_average(None, None, None,
+                                        None, None, None, None) < 0)
+        self.failUnless(compute_average(dict, None, None,
+                                        None, None, None, None) < 0)
+        output = PerFrameData()
+        self.failUnless(compute_average(output, -1, -1, -1, -1, -1, -1) < 0)
+        xval = [1, 2, 3]
+        yval = VideoData()
+        save_by_type(1, 'I', yval.size)
+        save_by_type(2, 'I', yval.size)
+        save_by_type(3, 'I', yval.size)
+        self.failUnless(compute_average(output, xval, yval, -1, -1, -1, -1) < 0)
+        #Working parameters
+        self.failIf(compute_average(output, xval, yval.size,
+                    len(xval), 1, 1, 1) < 0)
 
 if __name__ == "__main__":
     unittest.main()

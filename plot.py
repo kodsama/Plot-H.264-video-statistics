@@ -128,7 +128,7 @@ def plot_single_stats(par):
         'text' : 'QP average: %d' % (data.qp.ave.uframe)
         })
     #Draw QP plot
-    plotted = plot_plugin.plot(params, x_val, y_val, text)
+    plotted = plot_plugin.plot(params, x_val, y_val, texts=text)
     if plotted < 0:
         print("Error printing %s" % params.get('title', 'None'))
     else:
@@ -204,7 +204,7 @@ def plot_single_stats(par):
                     mplay_over_num)
         })
     #Draw Mplayer provided bitrate plot
-    plotted = plot_plugin.plot(params, x_val, y_val, text)
+    plotted = plot_plugin.plot(params, x_val, y_val, texts=text)
     if plotted < 0:
         print("Error printing %s" % params.get('title', 'None'))
     else:
@@ -253,7 +253,7 @@ def plot_single_stats(par):
             }
         y_val.append(to_plot)
     #Draw size plot
-    plot = plot_plugin.plot(params, x_val, y_val, None)
+    plot = plot_plugin.plot(params, x_val, y_val)
     if plot < 0:
         print("Error printing %s" % params.get('title', 'None'))
     else:
@@ -321,7 +321,7 @@ def plot_single_stats(par):
             }
         y_val.append(to_plot)
     #Draw Mplayer average plot
-    plotted = plot_plugin.plot(params, x_val, y_val, None)
+    plotted = plot_plugin.plot(params, x_val, y_val)
     if plotted < 0:
         print("Error printing %s" % params.get('title', 'None'))
     else:
@@ -397,7 +397,7 @@ def plot_single_stats(par):
                     br_over_num)
         })
     #Draw custom bitrate plot
-    plotted = plot_plugin.plot(params, x_val, y_val, text)
+    plotted = plot_plugin.plot(params, x_val, y_val)
     if plotted < 0:
         print("Error printing %s" % params.get('title', 'None'))
     else:
