@@ -4,6 +4,7 @@
 Python plugin that plots using matplotlib
 """
 from matplotlib import pyplot as plt
+from os import environ
 import unittest
 
 def plot(params, x_val, y_vals, texts=None):
@@ -115,7 +116,15 @@ class TestPlotMatplotlibPlugin(unittest.TestCase):
     def test_plot(self):
         """
         unittest for plot
+        Only run if a display is available
         """
+        try:
+            if environ["DISPLAY"]:
+                print("test_plot: Run unittest...")
+        except KeyError:
+            print("test_plot: No display, skipping unittest...")
+            return 0
+
         #Stupid parameters
         self.failIf(plot(None, None, None) > 0)
         par = {'x_pos' : (1, 0), 'y_pos' : (0, 1)} #Wrong
