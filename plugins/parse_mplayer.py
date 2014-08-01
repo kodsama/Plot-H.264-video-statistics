@@ -199,11 +199,15 @@ def parse(stat_file):
             fr_type = line[frame_type]
             #QP
             current_qp = int(line[qp_value])
-            if (current_qp > 1 and current_qp < 51):
+            if (current_qp >= 1 and current_qp <= 51):
                 save_by_type(current_qp, fr_type, data.qp)
             else:
                 print("QP isn't sane, skipping frame")
-                break
+                if data.frames > 1:
+                    continue
+                else:
+                    print("First frame not expected, assume not correct data !")
+                    return -1
             #Frame size
             current_frame_size = int(line[frame_size])
             save_by_type(current_frame_size, fr_type, data.size)
