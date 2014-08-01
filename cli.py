@@ -5,10 +5,11 @@ Gets data from a video (most likely H.264 stream) using mplayer and plots it
 """
 import argparse
 from os import path, remove
-from get import GetStats
-from plot import PlotStats
 from params import VideoParameters, FolderOfVideos
 from common import delete_files_in_dir
+import plugin
+import get
+import plot
 
 def handle_direct_call():
     """
@@ -18,7 +19,6 @@ def handle_direct_call():
     if not isinstance(arg_dict, dict):
         return -1
     video_stat_plot(arg_dict)
-
 
 def parse_arguments():
     """
@@ -60,7 +60,12 @@ def parse_arguments():
                         help='Size of the window in seconds to compute values')
     parser.add_argument('-sc', '--scale_y', dest='scale_y',
                         type=str, required=False,
-                        default='linear', help='y-axis scale (linear, log, symlog)')
+                        default='linear',
+                        help='y-axis scale (linear, log, symlog)')
+    parser.add_argument('-p', '--plugins', dest='plugins',
+                    type=str, required=False, nargs='+',
+                    default=("get=mplayer", "parse=mplayer", "plot=matplotlib"),
+                    help='plugins to use, example: get=mplayer plot=mplayer')
 
     args = vars(parser.parse_args())
 
@@ -74,6 +79,17 @@ def parse_arguments():
     if path.isdir(args['in_path']) and args['extensions'] == None:
         print("Please specify video file(s) extension(s)")
         return -1
+
+    #Format plugins dictionary
+    args['plugins'] = dict(item.split("=") for item in args['plugins'])
+    #Check that the 3 minimal plugins are provided, otherwise use default
+    if not 'get' in args['plugins']:
+        args['plugins']['get'] = "mplayer"
+    if not 'parse' in args['plugins']:
+        args['plugins']['parse'] = "mplayer"
+    if not 'plot' in args['plugins']:
+        args['plugins']['plot'] = "matplotlib"
+
     return args
 
 
@@ -81,7 +97,12 @@ def video_stat_plot(args):
     """
     Calls the functions for plotting the video statistics
     """
-    args['software'] = 'mplayer'
+    #Load plugins to use
+    if plugin.load_from_dict(args['plugins']) < 0:
+        print("Error loading plugins")
+        return -1
+
+    #Check parameters
     if path.isfile(args['in_path']):
         args['in_file'] = args['in_path']
         vid_properties = VideoParameters(args)
@@ -90,9 +111,6 @@ def video_stat_plot(args):
     else:
         print("Path/File doesn't exist !")
         return -1
-
-    get = GetStats()
-    plot = PlotStats()
 
     ret = get.get_vid(vid_properties)
     if ret is None:
@@ -103,10 +121,10 @@ def video_stat_plot(args):
         ret = 999
     print("Plot encountered error(s) with %d file" % ret)
     #If we don't want to save, remove file
-    if args['save'] == False: 
+    if args['save'] == False:
         if isinstance(vid_properties, FolderOfVideos):
             for st_file in vid_properties.videos:
-                if (st_file.stat_file is not None and 
+                if (st_file.stat_file is not None and
                    path.exists(st_file.stat_file)):
                     remove(st_file.stat_file)
         elif isinstance(vid_properties, VideoParameters):
@@ -117,7 +135,6 @@ def video_stat_plot(args):
         delete_files_in_dir(path.dirname(path.realpath(__file__)),
                             ("stats", "log"))
     return
-
 
 
 if __name__ == "__main__":

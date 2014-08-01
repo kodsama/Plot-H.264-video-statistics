@@ -65,7 +65,8 @@ def true_or_false(arg):
     else:
         return True
 
-class testCommon(unittest.TestCase):
+
+class TestCommon(unittest.TestCase):
     """
     Unittest
     """
@@ -73,7 +74,7 @@ class testCommon(unittest.TestCase):
         """
         unittest for list_files_in_dir
         """
-        #Check success (parent shoudl have python files)
+        #Check success (parent should have python files)
         folder = path.dirname(path.realpath(__file__))
         res = list_files_in_dir(folder, ('py',))
         self.failUnless(isinstance(res, list))
@@ -93,6 +94,8 @@ class testCommon(unittest.TestCase):
         self.failUnless(true_or_false('True'))
         self.failIf(true_or_false('False'))
         self.failUnless(true_or_false(10) < 0)
+
+    #Missing delete_files_in_dir unittest as it needs files to delete
 
 if __name__ == "__main__":
     unittest.main()
