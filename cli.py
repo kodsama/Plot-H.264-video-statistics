@@ -65,7 +65,10 @@ def parse_arguments():
                         help='y-axis scale (linear, log, symlog)')
     parser.add_argument('-p', '--plugins', dest='plugins',
                     type=str, required=False, nargs='+',
-                    default=("get=mplayer", "parse=mplayer", "plot=matplotlib", "algo=create_graph"),
+                    default=("get=mplayer",
+                             "parse=mplayer",
+                             "plot=matplotlib",
+                             "algo=create_graph"),
                     help='plugins to use, example: get=mplayer plot=mplayer')
 
     args = vars(parser.parse_args())

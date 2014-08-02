@@ -3,7 +3,6 @@
 """
 Python plugin that parses a mplayer vstat file
 """
-from os import path
 from matplotlib import mlab
 import unittest
 
@@ -105,7 +104,6 @@ class TestParseMplayerPlugin(unittest.TestCase):
         self.failUnless(parse(8, 8) < 0)
         self.failUnless(parse("str", "str") < 0)
         #Fails due to invalid stat file
-        file_in = path.realpath(__file__)
         self.failUnless(parse("str", dict) < 0)
         #Missing working unittest as we need a statfile
 

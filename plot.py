@@ -5,7 +5,6 @@ Python script that plots video data from mplayer
 """
 from os import path
 from matplotlib import pyplot as plt
-from matplotlib import mlab
 from params import VideoParameters, FolderOfVideos
 import unittest
 import inject
@@ -56,16 +55,14 @@ def plot_single_stats(par):
                                         par.framerate,
                                         par.window, 8, 1024)
 
-    br_fr_above_maxi = algo_plugin.val_between_thr(par.vid_data['size'],
+    br_fr_above_maxi = algo_plugin.cnt_out_nb(par.vid_data['size'],
                                                    0, par.bitrate_target)
-    mplay_fr_over_max = algo_plugin.val_between_thr(par.vid_data['bitrate_mplayer'],
+    mplay_fr_over_max = algo_plugin.cnt_out_nb(par.vid_data['bitrate_mplayer'],
                                                     0, par.bitrate_target)
 
-    br_over_pcent = (algo_plugin.find_margins(par.vid_data['bitrate_custom'])[2] - par.bitrate_target) *100
-    br_over_pcent /= par.bitrate_target
+    br_over_pcent = algo_plugin.percentage(algo_plugin.find_margins(par.vid_data['bitrate_custom'])[2], par.bitrate_target)
     br_over_num = br_fr_above_maxi * 100 / len(par.vid_data['bitrate_custom'])
-    mplay_over_pcent = (algo_plugin.find_margins(par.vid_data['bitrate_mplayer'])[2] - par.bitrate_target) *100
-    mplay_over_pcent /= par.bitrate_target
+    mplay_over_pcent = algo_plugin.percentage(algo_plugin.find_margins(par.vid_data['bitrate_mplayer'])[2], par.bitrate_target)
     mplay_over_num = mplay_fr_over_max * 100 / len(par.vid_data['bitrate_mplayer'])
 
     #
@@ -121,7 +118,7 @@ def plot_single_stats(par):
         'y_pos' : 1.01,
         'size' : 12,
         'alpha' : 0.8,
-        'text' : 'QP average: %d' % (algo_plugin.find_margins(par.vid_data['bitrate_custom'])[1])
+        'text' : 'Mean QP: %d' % (algo_plugin.find_margins(par.vid_data['qp'])[1])
         })
     #Draw QP plot
     plotted = plot_plugin.plot(params, x_val, y_val, texts=text)
@@ -191,9 +188,9 @@ def plot_single_stats(par):
         'y_pos' : 1.01,
         'size' : 12,
         'alpha' : 0.8,
-        'text' : 'Bitrate Max: %d (%d pcent overshoot)\n \
-                 Frames above max bitrate: %d (%d pcent)' \
-                 % (algo_plugin.find_margins(par.vid_data['qp'])[2],
+        'text' : 'Bitrate Max: %d (%d%% overshoot)\n \
+                 Frames above max bitrate: %d (%d%%)' \
+                 % (algo_plugin.find_margins(par.vid_data['bitrate_mplayer'])[2],
                     mplay_over_pcent,
                     mplay_fr_over_max,
                     mplay_over_num)
@@ -382,15 +379,15 @@ def plot_single_stats(par):
         'y_pos' : 1.01,
         'size' : 12,
         'alpha' : 0.8,
-        'text' : 'Bitrate Max: %d (%d pcent overshoot)\n \
-                 Frames above max bitrate: %d (%d pcent)' \
+        'text' : 'Bitrate Max: %d (%d%% overshoot)\n \
+                 Frames above max bitrate: %d (%d%%)' \
                  % (algo_plugin.find_margins(par.vid_data['bitrate_custom'])[2],
                     br_over_pcent,
                     br_fr_above_maxi,
                     br_over_num)
         })
     #Draw custom bitrate plot
-    plotted = plot_plugin.plot(params, x_val, y_val)
+    plotted = plot_plugin.plot(params, x_val, y_val, texts=text)
     if plotted < 0:
         print("Error printing %s" % params.get('title', 'None'))
     else:

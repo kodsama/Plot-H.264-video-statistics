@@ -53,7 +53,7 @@ def plot(params, x_val, y_vals, texts=None):
         return -1
 
     #Add custom limits ?
-    if (params.get('lim_min') and params.get('lim_max')):
+    if params.get('lim_min') and params.get('lim_max'):
         graph.set_ylim(params.get('lim_min'), params.get('lim_max'))
     #Set title ?
     if params.get('title'):
@@ -99,9 +99,9 @@ def plot(params, x_val, y_vals, texts=None):
             if txt.get('text') and len(txt.get('text')) > 0:
                 graph.text(txt.get('x_pos', 1.0), txt.get('y_pos', 1.0),
                     txt.get('text'),
-                    horizontalalignment=txt.get('align','right'),
-                    color=txt.get('color','black'),
-                    fontsize=txt.get('size',10),
+                    horizontalalignment=txt.get('align', 'right'),
+                    color=txt.get('color', 'black'),
+                    fontsize=txt.get('size', 10),
                     alpha=txt.get('alpha', 1.0),
                     transform=graph.transAxes)
             else:

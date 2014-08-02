@@ -3,10 +3,8 @@
 """
 Gets data from a video (most likely H.264 stream) using mplayer and plots it
 """
-from os import path, chdir, rename
+from os import path
 from params import VideoParameters, FolderOfVideos
-from glob import glob
-from time import ctime
 import unittest
 import inject
 
@@ -18,7 +16,7 @@ def parse_stats(par):
     if isinstance(par, FolderOfVideos):
         ret = parse_multiple_stats(par)
     elif isinstance(par, VideoParameters):
-        ret = pase_single_stats(par)
+        ret = parse_single_stats(par)
     else:
         print("Object type not handled")
         return -1

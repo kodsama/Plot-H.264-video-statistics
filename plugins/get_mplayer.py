@@ -59,9 +59,8 @@ def get(in_file, out_path, fps):
     #Mplayer didn't crash, remove logfile
     try:
         remove(fname)
-    except OSError:
-        print("get: OSError !")
-        pass
+    except OSError as err:
+        print("get: %s when removing logfile" % err)
     return 0
 
 

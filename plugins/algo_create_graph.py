@@ -4,7 +4,7 @@
 Python plugin that adds basic data creation from data parsed
 """
 from os import path
-from numpy import average, count_nonzero, nan
+from numpy import mean, nan
 import unittest
 
 def create_per_fr_type_data(fr_data, fr_type, type_to_use):
@@ -12,16 +12,16 @@ def create_per_fr_type_data(fr_data, fr_type, type_to_use):
     Create data from specified type type_to_use, otherwise fills with nan
     """
     if not isinstance(type_to_use, str):
-        print("expected %s or None, not %s" %(type(str), type(type_to_use)))
+        print("expected %s or None, not %s" % (str, type(type_to_use)))
         return -1
     if not isinstance(fr_data, list):
-        print("expected %s not %s" %(type(list), type(fr_data)))
+        print("expected %s not %s" % (list, type(fr_data)))
         return -1
     if not isinstance(fr_type, list):
-        print("expected %s or None, not %s" %(type(list), type(fr_type)))
+        print("expected %s or None, not %s" % (list, type(fr_type)))
         return -1
     if len(fr_data) != len(fr_type):
-        print("fr_data:%d and fr_type:%d should have same size..." %(len(fr_data), len(fr_type)))
+        print("fr_data:%d != fr_type:%d" % (len(fr_data), len(fr_type)))
         return -1
 
     #Create custom data containing only asked data
@@ -38,13 +38,13 @@ def find_margins(fr_data, fr_type=None, type_to_use=None):
     Finds min, max and average of fr_data
     """
     if type_to_use is not None and not isinstance(type_to_use, str):
-        print("expected %s or None, not %s" %(type(str), type(type_to_use)))
+        print("expected %s or None, not %s" % (str, type(type_to_use)))
         return -1
     if not isinstance(fr_data, list):
-        print("expected %s not %s" %(type(list), type(fr_data)))
+        print("expected %s not %s" % (list, type(fr_data)))
         return -1
     if type_to_use is not None and not isinstance(fr_type, list):
-        print("expected %s or None, not %s" %(type(list), type(fr_type)))
+        print("expected %s or None, not %s" % (list, type(fr_type)))
         return -1
 
     if type_to_use is not None:
@@ -59,28 +59,28 @@ def find_margins(fr_data, fr_type=None, type_to_use=None):
                 data_to_use.append(data)
     else:
         #Use provided list directly as soon as we use all data
-        data_to_use = fr_data
+        data_to_use = list(fr_data)
     mini = min(data_to_use)
-    ave = average(data_to_use)
+    ave = mean(data_to_use)
     maxi = max(data_to_use)
     return (mini, ave, maxi)
 
-def val_between_thr(fr_data, low_thr, high_thr, fr_type=None, type_to_use=None):
+def cnt_out_nb(fr_data, low_thr, high_thr, fr_type=None, type_to_use=None):
     """
     Returns the number of values which are between thresholds
     """
     if type_to_use is not None and not isinstance(type_to_use, str):
-        print("expected %s or None, not %s" %(type(str), type(type_to_use)))
+        print("expected %s or None, not %s" % (str, type(type_to_use)))
         return -1
     if not isinstance(fr_data, list):
-        print("expected %s not %s" %(type(list), type(fr_data)))
+        print("expected %s not %s" % (list, type(fr_data)))
         return -1
     if type_to_use is not None and not isinstance(fr_type, list):
-        print("expected %s or None, not %s" %(type(list), type(fr_type)))
+        print("expected %s or None, not %s" % (list, type(fr_type)))
         return -1
     if not isinstance(low_thr, int) or not isinstance(high_thr, int):
-        print("expected %s not %s" %(type(int), type(low_thr)))
-        print("expected %s not %s" %(type(int), type(high_thr)))
+        print("expected %s not %s" % (int, type(low_thr)))
+        print("expected %s not %s" % (int, type(high_thr)))
         return -1
     if type_to_use is not None:
         #Check that we have all the needed information
@@ -94,8 +94,10 @@ def val_between_thr(fr_data, low_thr, high_thr, fr_type=None, type_to_use=None):
                 data_to_use.append(data)
     else:
         #Use provided list directly as soon as we use all data
-        data_to_use = fr_data
-    return count_nonzero((low_thr < data_to_use) & (data_to_use < high_thr))
+        data_to_use = list(fr_data)
+    counted = sum(val > high_thr for val in data_to_use)
+    counted += sum(val < low_thr for val in data_to_use)
+    return counted
 
 def compute_average(fr_data, framerate, seconds, mult, div):
     """
@@ -105,7 +107,7 @@ def compute_average(fr_data, framerate, seconds, mult, div):
     """
     #TODO: Re-write algorithm as it fails
     if not isinstance(fr_data, list):
-        print("expected %s not %s" %(list, type(fr_data)))
+        print("expected %s not %s" % (list, type(fr_data)))
         return -1
     if (not isinstance(framerate, int) or framerate < 0 or
         not isinstance(seconds, int) or seconds < 0 or
@@ -150,6 +152,16 @@ def compute_average(fr_data, framerate, seconds, mult, div):
         out = out[:diff]
     return out
 
+def percentage(part, total):
+    """
+    Returns the percentage number of part compared to total
+    """
+    if (not isinstance(part, (int, float)) or
+        not isinstance(total, (int, float))):
+        print("percentage: expected %s not %s" % (int, type(part)))
+        print("percentage: expected %s not %s" % (int, type(total)))
+        return -1
+    return 100 * (part / total)
 
 class TestAlgoCreateGraph(unittest.TestCase):
     """

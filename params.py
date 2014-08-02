@@ -149,7 +149,7 @@ class VideoParameters(object):
                 no_ext_file = path.splitext(self.in_file)[0]
                 self.out_file = path.join(self.out_path,
                                              path.split(no_ext_file)[1])
-            else :
+            else:
                 print("Can't set out_file, need in_file")
                 self.out_file = None
                 return -1
@@ -267,7 +267,7 @@ class VideoParameters(object):
             return -1
         return 0
 
-    def set_frametype_markers (self, value):
+    def set_frametype_markers(self, value):
         """
         Check and set the frametype_markers parameter
         """
@@ -287,7 +287,7 @@ class VideoParameters(object):
             return -1
         return 0
 
-    def set_window (self, value):
+    def set_window(self, value):
         """
         Check and set the window parameter
         """
@@ -437,7 +437,7 @@ class FolderOfVideos(VideoParameters):
             self.in_path = path.abspath(string)
         return 0
 
-    def set_extensions (self, ext_list):
+    def set_extensions(self, ext_list):
         """
         Check and set the extensions to search for
         """
