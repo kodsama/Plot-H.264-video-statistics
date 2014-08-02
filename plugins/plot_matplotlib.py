@@ -28,7 +28,7 @@ def plot(params, x_val, y_vals, texts=None):
     """
     #Check that we have a dictionnary
     if not isinstance(params, dict):
-        print("Expected a dictionary ! not a %s" % type(params))
+        print("Expected params as a dictionary ! not a %s" % type(params))
         return -1
 
     #Create plot

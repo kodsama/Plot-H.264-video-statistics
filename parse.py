@@ -60,10 +60,7 @@ def parse_single_stats(par):
     parse_plugin = inject.instance('parse')
 
     #Parse vstat file
-    par.vid_data = parse_plugin.parse(par.stat_file)
-    ret = 1
-    if isinstance(par.vid_data, int):
-        ret = par.vid_data
+    ret = parse_plugin.parse(par.stat_file, par.vid_data)
 
     return ret
 

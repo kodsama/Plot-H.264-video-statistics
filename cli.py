@@ -65,7 +65,7 @@ def parse_arguments():
                         help='y-axis scale (linear, log, symlog)')
     parser.add_argument('-p', '--plugins', dest='plugins',
                     type=str, required=False, nargs='+',
-                    default=("get=mplayer", "parse=mplayer", "plot=matplotlib"),
+                    default=("get=mplayer", "parse=mplayer", "plot=matplotlib", "algo=create_graph"),
                     help='plugins to use, example: get=mplayer plot=mplayer')
 
     args = vars(parser.parse_args())
@@ -125,6 +125,7 @@ def video_stat_plot(args):
     if ret is None:
         ret = 999
     print("Plot encountered error(s) with %d file" % ret)
+
     #If we don't want to save, remove file
     if args['save'] == False:
         if isinstance(vid_properties, FolderOfVideos):

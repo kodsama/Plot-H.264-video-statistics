@@ -30,7 +30,7 @@ def plot_single_stats(par):
         return -1
     #Inject plugins
     plot_plugin = inject.instance('plot')
-    parse_plugin = parse_plugin = inject.instance('parse') #TODO: remove parse
+    algo_plugin = inject.instance('algo')
 
     #
     #Create picture title
@@ -46,25 +46,27 @@ def plot_single_stats(par):
     #
     #Create instant bitrate data
     #
-    x_val = list(range(1, par.vid_data.frames))
+    x_val = list(range(1, len(par.vid_data['size']) + 1))
     targ = par.bitrate_target*0.95
     maxrate = [par.bitrate_target for fr in x_val]
     targrate = [targ for fr in x_val]
-    calc_bitrate = parse_plugin.PerFrameData()
 
-    parse_plugin.compute_average(calc_bitrate, x_val, par.vid_data.size,
-                                  par.framerate, par.window, 8, 1024)
+    par.vid_data['bitrate_custom'] = algo_plugin.compute_average(
+                                        par.vid_data['size'],
+                                        par.framerate,
+                                        par.window, 8, 1024)
 
-    calc_bitrate.find_margins()
-    br_fr_above_maxi = calc_bitrate.val_between_thr(0, par.bitrate_target)
-    mplay_fr_over_max = par.vid_data.mplay_br.val_between_thr(0, par.bitrate_target)
+    br_fr_above_maxi = algo_plugin.val_between_thr(par.vid_data['size'],
+                                                   0, par.bitrate_target)
+    mplay_fr_over_max = algo_plugin.val_between_thr(par.vid_data['bitrate_mplayer'],
+                                                    0, par.bitrate_target)
 
-    br_over_pcent = (calc_bitrate.maxi.uframe - par.bitrate_target) *100
+    br_over_pcent = (algo_plugin.find_margins(par.vid_data['bitrate_custom'])[2] - par.bitrate_target) *100
     br_over_pcent /= par.bitrate_target
-    br_over_num = br_fr_above_maxi * 100 / par.vid_data.frames
-    mplay_over_pcent = (par.vid_data.mplay_br.maxi.uframe - par.bitrate_target) *100
+    br_over_num = br_fr_above_maxi * 100 / len(par.vid_data['bitrate_custom'])
+    mplay_over_pcent = (algo_plugin.find_margins(par.vid_data['bitrate_mplayer'])[2] - par.bitrate_target) *100
     mplay_over_pcent /= par.bitrate_target
-    mplay_over_num = mplay_fr_over_max * 100 / par.vid_data.frames
+    mplay_over_num = mplay_fr_over_max * 100 / len(par.vid_data['bitrate_mplayer'])
 
     #
     #Plot graphs
@@ -81,12 +83,12 @@ def plot_single_stats(par):
         'title' : 'QP values',
         'x_label' : 'Frame number',
         'y_label' : 'QP values',
-        'lim_min' : par.vid_data.qp.mini.uframe-0.5,
-        'lim_max' : par.vid_data.qp.maxi.uframe+0.5,
+        'lim_min' : algo_plugin.find_margins(par.vid_data['qp'])[0] - 0.5,
+        'lim_max' : algo_plugin.find_margins(par.vid_data['qp'])[2] + 0.5,
         'grid' : True
         }
     to_plot = {
-        'data' : par.vid_data.qp.frames.uframe,
+        'data' : par.vid_data['qp'],
         'color' : 'b-',
         'alpha' : 1.0
         }
@@ -94,20 +96,20 @@ def plot_single_stats(par):
     #Create markers data (if needed)
     if par.frametype_markers & 1: #B-frame markers
         to_plot = {
-            'data' : par.vid_data.qp.frames.bframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['qp'], par.vid_data['type'], 'B'),
             'color' : 'co',
             'alpha' : 0.5
             }
         y_val.append(to_plot)
     if par.frametype_markers & 2: #P-frame markers
         to_plot = {
-            'data' : par.vid_data.qp.frames.pframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['qp'], par.vid_data['type'], 'P'),
             'color' : 'go',
             'alpha' : 0.5}
         y_val.append(to_plot)
     if par.frametype_markers & 4: #I-frame markers
         to_plot = {
-            'data' : par.vid_data.qp.frames.iframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['qp'], par.vid_data['type'], 'I'),
             'color' : 'mo',
             'alpha' : 0.5
             }
@@ -119,7 +121,7 @@ def plot_single_stats(par):
         'y_pos' : 1.01,
         'size' : 12,
         'alpha' : 0.8,
-        'text' : 'QP average: %d' % (par.vid_data.qp.ave.uframe)
+        'text' : 'QP average: %d' % (algo_plugin.find_margins(par.vid_data['bitrate_custom'])[1])
         })
     #Draw QP plot
     plotted = plot_plugin.plot(params, x_val, y_val, texts=text)
@@ -143,7 +145,7 @@ def plot_single_stats(par):
     #Change y-axis scale if needed
     if isinstance(par.scale_y, str):
         params['scale_y'] = par.scale_y
-    if par.vid_data.mplay_br.maxi.uframe > par.bitrate_target:
+    if algo_plugin.find_margins(par.vid_data['bitrate_mplayer'])[0] > par.bitrate_target:
         to_plot = {
             'data' : maxrate,
             'color' : 'k-',
@@ -157,28 +159,27 @@ def plot_single_stats(par):
             }
         y_val.append(to_plot)
     to_plot = {
-        'data' : par.vid_data.mplay_br.frames.uframe,
+        'data' : par.vid_data['bitrate_mplayer'],
         'color' : 'r-'
         }
     y_val.append(to_plot)
     #Create markers data (if needed)
     if par.frametype_markers & 1: #B-frame markers
         to_plot = {
-            'data' : par.vid_data.mplay_br.frames.bframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_mplayer'], par.vid_data['type'], 'B'),
             'color' : 'co',
             'alpha' : 0.5
             }
         y_val.append(to_plot)
     if par.frametype_markers & 2: #P-frame markers
         to_plot = {
-            'data' : par.vid_data.mplay_br.frames.pframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_mplayer'], par.vid_data['type'], 'P'),
             'color' : 'go',
-            'alpha' : 0.5
-        }
+            'alpha' : 0.5}
         y_val.append(to_plot)
     if par.frametype_markers & 4: #I-frame markers
         to_plot = {
-            'data' : par.vid_data.mplay_br.frames.iframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_mplayer'], par.vid_data['type'], 'I'),
             'color' : 'mo',
             'alpha' : 0.5
             }
@@ -192,7 +193,7 @@ def plot_single_stats(par):
         'alpha' : 0.8,
         'text' : 'Bitrate Max: %d (%d pcent overshoot)\n \
                  Frames above max bitrate: %d (%d pcent)' \
-                 % (par.vid_data.mplay_br.maxi.uframe,
+                 % (algo_plugin.find_margins(par.vid_data['qp'])[2],
                     mplay_over_pcent,
                     mplay_fr_over_max,
                     mplay_over_num)
@@ -218,7 +219,7 @@ def plot_single_stats(par):
     if isinstance(par.scale_y, str):
         params['scale_y'] = par.scale_y
     to_plot = {
-        'data' : par.vid_data.size.frames.uframe,
+        'data' : par.vid_data['size'],
         'color' : 'b-',
         'fill_color' : 'b',
         'fill_alpha' : 0.5
@@ -227,31 +228,30 @@ def plot_single_stats(par):
     #Create markers data (if needed)
     if par.frametype_markers & 1: #B-frame markers
         to_plot = {
-            'data' : par.vid_data.size.frames.bframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['size'], par.vid_data['type'], 'B'),
             'color' : 'co',
             'alpha' : 0.5
             }
         y_val.append(to_plot)
     if par.frametype_markers & 2: #P-frame markers
         to_plot = {
-            'data' : par.vid_data.size.frames.pframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['size'], par.vid_data['type'], 'P'),
             'color' : 'go',
-            'alpha' : 0.5
-            }
+            'alpha' : 0.5}
         y_val.append(to_plot)
     if par.frametype_markers & 4: #I-frame markers
         to_plot = {
-            'data' : par.vid_data.size.frames.iframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['size'], par.vid_data['type'], 'I'),
             'color' : 'mo',
             'alpha' : 0.5
             }
         y_val.append(to_plot)
-    #Draw size plot
-    plot = plot_plugin.plot(params, x_val, y_val)
-    if plot < 0:
+    #Draw Mplayer provided bitrate plot
+    plotted = plot_plugin.plot(params, x_val, y_val)
+    if plotted < 0:
         print("Error printing %s" % params.get('title', 'None'))
     else:
-        plots.append(plot)
+        plots.append(plotted)
 
     #Plot Mplayer average bitrate
     y_val = []
@@ -268,11 +268,12 @@ def plot_single_stats(par):
     #Change y-axis scale if needed
     if isinstance(par.scale_y, str):
         params['scale_y'] = par.scale_y
-    high_val = par.vid_data.ave_br.ave.uframe + 0.25 * par.vid_data.ave_br.ave.uframe
-    if high_val < par.vid_data.ave_br.maxi.uframe:
+    high_val = algo_plugin.find_margins(par.vid_data['bitrate_average'])[1]
+    high_val += 0.25 * high_val
+    if high_val < algo_plugin.find_margins(par.vid_data['bitrate_average'])[2]:
         params['limit_min'] = 0
         params['limit_max'] = high_val
-    if par.vid_data.ave_br.maxi.uframe > par.bitrate_target:
+    if algo_plugin.find_margins(par.vid_data['bitrate_average'])[2] > par.bitrate_target:
         to_plot = {
             'data' : maxrate,
             'color' : 'k-',
@@ -286,30 +287,29 @@ def plot_single_stats(par):
             }
         y_val.append(to_plot)
         to_plot = {
-        'data' : par.vid_data.ave_br.frames.uframe,
+        'data' : par.vid_data['bitrate_average'],
         'color' : 'y-',
         'fill_color' : 'y',
         'fill_alpha' : 0.5
         }
-    y_val.append(to_plot)
+        y_val.append(to_plot)
     #Create markers data (if needed)
     if par.frametype_markers & 1: #B-frame markers
         to_plot = {
-            'data' : par.vid_data.ave_br.frames.bframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_average'], par.vid_data['type'], 'B'),
             'color' : 'co',
             'alpha' : 0.5
             }
         y_val.append(to_plot)
     if par.frametype_markers & 2: #P-frame markers
         to_plot = {
-            'data' : par.vid_data.ave_br.frames.pframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_average'], par.vid_data['type'], 'P'),
             'color' : 'go',
-            'alpha' : 0.5
-            }
+            'alpha' : 0.5}
         y_val.append(to_plot)
     if par.frametype_markers & 4: #I-frame markers
         to_plot = {
-            'data' : par.vid_data.ave_br.frames.iframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_average'], par.vid_data['type'], 'I'),
             'color' : 'mo',
             'alpha' : 0.5
             }
@@ -336,7 +336,7 @@ def plot_single_stats(par):
     #Change y-axis scale if needed
     if isinstance(par.scale_y, str):
         params['scale_y'] = par.scale_y
-    if calc_bitrate.maxi.uframe > par.bitrate_target:
+    if algo_plugin.find_margins(par.vid_data['bitrate_custom'])[2] > par.bitrate_target:
         to_plot = {
             'data' : maxrate,
             'color' : 'k-',
@@ -350,28 +350,27 @@ def plot_single_stats(par):
             }
         y_val.append(to_plot)
     to_plot = {
-        'data' : calc_bitrate.frames.uframe,
+        'data' : par.vid_data['bitrate_custom'],
         'color' : 'r-'
         }
     y_val.append(to_plot)
     #Create markers data (if needed)
     if par.frametype_markers & 1: #B-frame markers
         to_plot = {
-            'data' : calc_bitrate.frames.bframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_custom'], par.vid_data['type'], 'B'),
             'color' : 'co',
             'alpha' : 0.5
             }
         y_val.append(to_plot)
     if par.frametype_markers & 2: #P-frame markers
         to_plot = {
-            'data' : calc_bitrate.frames.pframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_custom'], par.vid_data['type'], 'P'),
             'color' : 'go',
-            'alpha' : 0.5
-            }
+            'alpha' : 0.5}
         y_val.append(to_plot)
     if par.frametype_markers & 4: #I-frame markers
         to_plot = {
-            'data' : calc_bitrate.frames.iframe,
+            'data' : algo_plugin.create_per_fr_type_data(par.vid_data['bitrate_custom'], par.vid_data['type'], 'I'),
             'color' : 'mo',
             'alpha' : 0.5
             }
@@ -385,7 +384,7 @@ def plot_single_stats(par):
         'alpha' : 0.8,
         'text' : 'Bitrate Max: %d (%d pcent overshoot)\n \
                  Frames above max bitrate: %d (%d pcent)' \
-                 % (calc_bitrate.maxi.uframe,
+                 % (algo_plugin.find_margins(par.vid_data['bitrate_custom'])[2],
                     br_over_pcent,
                     br_fr_above_maxi,
                     br_over_num)

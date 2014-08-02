@@ -14,7 +14,7 @@ PLUGINS_NAME = {}
 #Check if the minimal conditions are present
 GOOD_TO_GO = False
 #Key so search for that is valid
-PLUGIN_TYPES = '(get|parse|plot)'
+PLUGIN_TYPES = '(get|parse|plot|algo)'
 
 def plugins_binding(binder):
     """
