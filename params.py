@@ -30,10 +30,12 @@ class VideoParameters(object):
         self.window = 1         #Window in seconds to use for computations
         self.create_out_dir = True
         self.good_to_get = False
+        self.good_to_parse = False
         self.good_to_plot = False
         self.bitrate_target = 50000
         self.gop_size = 30
         self.scale_y = 'linear'
+        self.vid_data = {}      #Dictionnary containing retrieved video data
 
         self.map = {
             'out_path' : self.set_out_path,
@@ -78,6 +80,21 @@ class VideoParameters(object):
         if not isinstance(self.frametype_markers, int):
             self.good_to_get = False
         return self.good_to_get
+
+
+    def check_if_good_to_parse(self):
+        """
+        Check that every needed parameter is set for parse the video stats
+        Parameters must be set through the class functions to ensure
+        that they are the correct type
+        """
+        if (not isinstance(self.stat_file, str) or
+            not isinstance(self.stat_file, str) or
+            not path.isfile(self.stat_file)):
+            self.good_to_parse = False
+        else:
+            self.good_to_parse = True
+        return self.good_to_parse
 
 
     def check_if_good_to_plot(self):

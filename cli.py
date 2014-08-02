@@ -9,6 +9,7 @@ from params import VideoParameters, FolderOfVideos
 from common import delete_files_in_dir
 import plugin
 import get
+import parse
 import plot
 
 def handle_direct_call():
@@ -116,6 +117,10 @@ def video_stat_plot(args):
     if ret is None:
         ret = 999
     print("Get encountered error(s) with %d files" % ret)
+    ret = parse.parse_stats(vid_properties)
+    if ret is None:
+        ret = 999
+    print("Parse encountered error(s) with %d files" % ret)
     ret = plot.plot_vid_stats(vid_properties)
     if ret is None:
         ret = 999
