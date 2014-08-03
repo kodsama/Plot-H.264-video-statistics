@@ -14,7 +14,7 @@ PLUGINS_NAME = {}
 #Check if the minimal conditions are present
 GOOD_TO_GO = False
 #Key so search for that is valid
-PLUGIN_TYPES = '(get|parse|plot)'
+PLUGIN_TYPES = '(get|parse|plot|algo)'
 
 def plugins_binding(binder):
     """
@@ -25,7 +25,7 @@ def plugins_binding(binder):
             print("plugins_binding:%s is not %s or" % (type(key), str))
             print("                %s is not %s" % (type(plug), str))
             continue
-        binder.bind(key, __import__(plug, fromlist = ["*"]))
+        binder.bind(key, __import__(plug, fromlist=["*"]))
     return 0
 
 def load_from_dict(plugin_dict, plugins_path="plugins"):
@@ -138,7 +138,7 @@ class TestPlugin(unittest.TestCase):
         #Stupid parameters
         self.failIf(isinstance(search_plugin(None), str))
         self.failIf(isinstance(search_plugin(8), str))
-        self.failIf(isinstance(search_plugin(("str","str")), str))
+        self.failIf(isinstance(search_plugin(("str", "str")), str))
         self.failIf(isinstance(search_plugin("str", plugins_path=None), str))
         #Missing file
         self.failIf(isinstance(search_plugin("ThisFileCantExist"), str))
