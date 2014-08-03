@@ -161,33 +161,84 @@ def percentage(part, total):
         print("percentage: expected %s not %s" % (int, type(part)))
         print("percentage: expected %s not %s" % (int, type(total)))
         return -1
-    return 100 * (part / total)
+    return 100 * (float(part) / float(total))
 
 class TestAlgoCreateGraph(unittest.TestCase):
     """
     Unittest
     """
-    #def test_compute_average(self):
-        #"""
-        #unittest for compute_average
-        #"""
-        ##Stupid parameters
-        #self.failUnless(compute_average(None, None, None,
-                                        #None, None, None, None) < 0)
-        #self.failUnless(compute_average(dict, None, None,
-                                        #None, None, None, None) < 0)
-        #output = PerFrameData()
-        #self.failUnless(compute_average(output, -1, -1, -1, -1, -1, -1) < 0)
-        #xval = [1, 2, 3]
-        #yval = VideoData()
-        #save_by_type(1, 'I', yval.size)
-        #save_by_type(2, 'I', yval.size)
-        #save_by_type(3, 'I', yval.size)
-        #self.failUnless(compute_average(output, xval, yval, -1, -1, -1, -1) < 0)
-        ##Working parameters
-        #self.failIf(compute_average(output, xval, yval.size,
-                    #len(xval), 1, 1, 1) < 0)
-    #TODO: Write unittest for new functions and complete previous one
+    def test_create_per_fr_type_data(self):
+        #Stupid parameters
+        self.failUnless(create_per_fr_type_data(None, None, None) < 0)
+        self.failUnless(create_per_fr_type_data(8, 8, 8) < 0)
+        self.failUnless(create_per_fr_type_data(list, 8, 8) < 0)
+        self.failUnless(create_per_fr_type_data(list, list, 8) < 0)
+        #Working parameters
+        data = range(0,6)
+        fr_type = ['I', 'P', 'B', 'I', 'P', 'B']
+        typ = 'I'
+        ret = create_per_fr_type_data(data, fr_type, typ)
+        self.failUnless(isinstance(ret, list))
+        self.failUnless(len(ret) == len (data))
+
+    def test_find_margins(self):
+        #Stupid parameters
+        self.failUnless(find_margins(None) < 0)
+        self.failUnless(find_margins(None, fr_type=None) < 0)
+        self.failUnless(find_margins(None, fr_type=None, type_to_use=None) < 0)
+        #Working parameters
+        data = range(0,6)
+        fr_type = ['I', 'P', 'B', 'I', 'P', 'B']
+        typ = 'I'
+        ret = find_margins(data)
+        self.failUnless(isinstance(ret, tuple))
+        self.failUnless(ret[0] == 0 and ret[1] == 2.5 and ret[2] == 5)
+        ret = find_margins(data, fr_type, typ)
+        self.failUnless(isinstance(ret, tuple))
+        self.failUnless(ret[0] == 0 and ret[1] == 1.5 and ret[2] == 3)
+
+
+    def test_cnt_out_nb(self):
+        #Stupid parameters
+        self.failUnless(cnt_out_nb(None, None, None) < 0)
+        self.failUnless(cnt_out_nb(None, None, None, fr_type=None) < 0)
+        self.failUnless(cnt_out_nb(None, None, None, fr_type=None, 
+                                   type_to_use=None) < 0)
+        #Working parameters
+        data = range(0,6)
+        fr_type = ['I', 'P', 'B', 'I', 'P', 'B']
+        typ = 'I'
+        ret = cnt_out_nb(data, 1, 4)
+        self.failUnless(isinstance(ret, int) and ret == 2)
+        ret = cnt_out_nb(data, 1, 4, fr_type, typ)
+        self.failUnless(isinstance(ret, int) and ret == 1)
+
+    def test_compute_average(self):
+        """
+        unittest for compute_average
+        """
+        #Stupid parameters
+        self.failUnless(compute_average(None, None, None, None, None) < 0)
+        self.failUnless(compute_average(list, None, None, None, None) < 0)
+        self.failUnless(compute_average(list, -1, -1, -1, -1) < 0)
+        data = range(0,6)
+        self.failUnless(compute_average(data, -1, -1, -1, -1) < 0)
+        #Working parameters
+        self.failIf(compute_average(data, 2, 1, 1, 1) < 0)
+
+    def test_percentage(self):
+        #Stupid parameters
+        self.failUnless(percentage(None, None) < 0)
+        self.failUnless(percentage(str, str) < 0)
+        #Working parameters
+        ret = percentage(10, 100)
+        self.failUnless(isinstance(ret, float) and ret == 10.0)
+        ret = percentage(120, 100)
+        self.failUnless(isinstance(ret, float) and ret == 120.0)
+        ret = percentage(-50, 100)
+        self.failUnless(isinstance(ret, float) and ret == -50.0)
+        ret = percentage(50, -100)
+        self.failUnless(isinstance(ret, float) and ret == -50.0)
 
 if __name__ == "__main__":
     unittest.main()
