@@ -131,13 +131,13 @@ class TestPlotMatplotlibPlugin(unittest.TestCase):
         self.failIf(plot(par, None, None) > 0)
         par = {'x_pos' : (4, 2), 'y_pos' : (3, 1)} #Correct
         self.failIf(plot(par, None, None) > 0)
-        xval = range(4)
-        yval = range(4)
+        xval = list(range(4))
+        yval = list(range(4))
         self.failIf(plot(par, xval, yval) > 0)
-        yval = [{'data' : range(3)}]
+        yval = [{'data' : list(range(3))}]
         self.failIf(plot(par, xval, yval) > 0)
         #Working parameters
-        yval = [{'data' : range(len(xval))}]
+        yval = [{'data' : list(range(len(xval)))}]
         self.failUnless(plot(par, xval, yval) > 0)
 
 if __name__ == "__main__":

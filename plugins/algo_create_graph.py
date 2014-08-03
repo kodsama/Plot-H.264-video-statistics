@@ -33,7 +33,7 @@ def create_per_fr_type_data(fr_data, fr_type, type_to_use):
             out.append(nan)
     return out
 
-def find_margins(fr_data, fr_type=None, type_to_use=None):
+def margins(fr_data, fr_type=None, type_to_use=None):
     """
     Finds min, max and average of fr_data
     """
@@ -174,26 +174,26 @@ class TestAlgoCreateGraph(unittest.TestCase):
         self.failUnless(create_per_fr_type_data(list, 8, 8) < 0)
         self.failUnless(create_per_fr_type_data(list, list, 8) < 0)
         #Working parameters
-        data = range(0,6)
+        data = list(range(0,6))
         fr_type = ['I', 'P', 'B', 'I', 'P', 'B']
         typ = 'I'
         ret = create_per_fr_type_data(data, fr_type, typ)
         self.failUnless(isinstance(ret, list))
         self.failUnless(len(ret) == len (data))
 
-    def test_find_margins(self):
+    def test_margins(self):
         #Stupid parameters
-        self.failUnless(find_margins(None) < 0)
-        self.failUnless(find_margins(None, fr_type=None) < 0)
-        self.failUnless(find_margins(None, fr_type=None, type_to_use=None) < 0)
+        self.failUnless(margins(None) < 0)
+        self.failUnless(margins(None, fr_type=None) < 0)
+        self.failUnless(margins(None, fr_type=None, type_to_use=None) < 0)
         #Working parameters
-        data = range(0,6)
+        data = list(range(0,6))
         fr_type = ['I', 'P', 'B', 'I', 'P', 'B']
         typ = 'I'
-        ret = find_margins(data)
+        ret = margins(data)
         self.failUnless(isinstance(ret, tuple))
         self.failUnless(ret[0] == 0 and ret[1] == 2.5 and ret[2] == 5)
-        ret = find_margins(data, fr_type, typ)
+        ret = margins(data, fr_type, typ)
         self.failUnless(isinstance(ret, tuple))
         self.failUnless(ret[0] == 0 and ret[1] == 1.5 and ret[2] == 3)
 
@@ -205,7 +205,7 @@ class TestAlgoCreateGraph(unittest.TestCase):
         self.failUnless(cnt_out_nb(None, None, None, fr_type=None, 
                                    type_to_use=None) < 0)
         #Working parameters
-        data = range(0,6)
+        data = list(range(0,6))
         fr_type = ['I', 'P', 'B', 'I', 'P', 'B']
         typ = 'I'
         ret = cnt_out_nb(data, 1, 4)
@@ -221,10 +221,10 @@ class TestAlgoCreateGraph(unittest.TestCase):
         self.failUnless(compute_average(None, None, None, None, None) < 0)
         self.failUnless(compute_average(list, None, None, None, None) < 0)
         self.failUnless(compute_average(list, -1, -1, -1, -1) < 0)
-        data = range(0,6)
+        data = list(range(0,6))
         self.failUnless(compute_average(data, -1, -1, -1, -1) < 0)
         #Working parameters
-        self.failIf(compute_average(data, 2, 1, 1, 1) < 0)
+        self.failUnless(isinstance(compute_average(data, 2, 1, 1, 1), list))
 
     def test_percentage(self):
         #Stupid parameters
