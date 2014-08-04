@@ -4,7 +4,6 @@
 Python script that plots video data from mplayer
 """
 from os import path
-from matplotlib import pyplot as plt
 from params import VideoParameters, FolderOfVideos
 import unittest
 import inject
@@ -115,8 +114,7 @@ def plot_single_stats(par):
     #
     #Plot graphs
     #
-    fig = plt.figure(figsize=(20.0, 16.0))
-    fig.suptitle(test_str)
+    fig = plot_plugin.create({'size': (20.0, 16.0), 'title': test_str})
     plots = []
 
     #Create QP values data
@@ -353,13 +351,14 @@ def plot_single_stats(par):
     #
     if par.save:
         save_file = path.splitext(par.stat_file)[0] + ".png"
-        plt.savefig(save_file, format='png', dpi=100, bbox_inches='tight')
+        plot_plugin.save({'filename': save_file, 'format': 'png', 'dpi': 100,
+                          'bbox_inches': 'tight'})
 
     #
     #Display
     #
     if par.display:
-        plt.show()
+        plot_plugin.show()
     print(">>> Finished plotting %s" % par.stat_file)
     return 0
 

@@ -78,3 +78,5 @@ Dependencies
 * matplotlib (python module)
 * numpy (python module)
 * inject (python module)
+
+![Alt text](/../master/dependencies.jpg?raw=true "Software dependencies map")

@@ -3,7 +3,6 @@
 """
 Python plugin that parses a mplayer vstat file
 """
-from matplotlib import mlab
 import unittest
 
 def parse(stat_file, data_dict):
@@ -16,8 +15,8 @@ def parse(stat_file, data_dict):
     frame_size = 5
     sum_size = 7
     frame_time = 9
-    mplay_bitrate = 11
-    ave_bitrate = 13
+    mplay_br = 11
+    ave_br = 13
     frame_type = 15
 
     if not isinstance(stat_file, str):
@@ -25,19 +24,6 @@ def parse(stat_file, data_dict):
         return -1
     if not isinstance(data_dict, dict):
         print("parse: data_dict is %s not %s" % (type(stat_file), str))
-        return -1
-
-    #Open file
-    try:
-        csv = mlab.csv2rec(stat_file, comments='*', delimiter=' ')
-    except IndexError as err:
-        print("File seems empty !")
-        return -1
-    except (OSError, IOError) as err:
-        print("File doesn't exist !")
-        return -1
-    if csv is None:
-        print("Error when opening file !")
         return -1
 
     #Create lists in dictionnary:
@@ -50,44 +36,48 @@ def parse(stat_file, data_dict):
     data_dict['frame_size_sum'] = []
     #Parse file
     frames = 1
-    for line in csv:
-        try:
-            #Frame type
-            data_dict['type'].append(line[frame_type])
-            #QP
-            current_qp = int(line[qp_value])
-            if (current_qp >= 1 and current_qp <= 51):
-                data_dict['qp'].append(current_qp)
-            else:
-                print("QP isn't sane, skipping frame")
-                if frames > 1:
-                    continue
+
+    #Open file
+    try:
+        with open(stat_file) as stats:
+            for lines in stats:
+                line = lines.split()
+                #Frame type
+                data_dict['type'].append(line[frame_type])
+                #QP
+                current_qp = int(float(line[qp_value]))
+                if (current_qp >= 1 and current_qp <= 51):
+                    data_dict['qp'].append(current_qp)
                 else:
-                    print("First frame not expected, assume incorrect data !")
-                    return -1
-            #Frame size
-            data_dict['size'].append(int(line[frame_size]))
-            #Mplayer bitrate
-            data_dict['bitrate_mplayer'].append(float(line[mplay_bitrate][:-7]))
-            #Average bitrate
-            data_dict['bitrate_average'].append(float(line[ave_bitrate][:-7]))
-            #Frame time
-            data_dict['frame_timestamp'].append(float(line[frame_time]))
-            #Frame size sum
-            data_dict['frame_size_sum'].append(float(line[sum_size][:-2]))
-            frames += 1
-        except AttributeError as err:
-            print("%s: Unexpected data after frame %d" % (err, frames))
-            if frames > 1:
-                break
-            else:
-                return -1
-        except IndexError as err:
-            print("%s: Unexpected data after frame %d" % (err, frames))
-            if frames > 1:
-                break
-            else:
-                return -1
+                    print("QP isn't sane, skipping frame")
+                    if frames > 1:
+                        continue
+                    else:
+                        print("First frame not expected, incorrect data !")
+                        return -1
+                #Frame size
+                data_dict['size'].append(int(float(line[frame_size])))
+                #Mplayer bitrate
+                data_dict['bitrate_mplayer'].append(float(line[mplay_br][:-7]))
+                #Average bitrate
+                data_dict['bitrate_average'].append(float(line[ave_br][:-7]))
+                #Frame time
+                data_dict['frame_timestamp'].append(float(line[frame_time]))
+                #Frame size sum
+                data_dict['frame_size_sum'].append(float(line[sum_size][:-2]))
+                frames += 1
+    except AttributeError as err:
+        print("%s: Unexpected data after frame %d" % (err, frames))
+        return -1
+    except IndexError as err:
+        print("%s: Unexpected data after frame %d" % (err, frames))
+        return -1
+    except IndexError as err:
+        print("File seems empty !")
+        return -1
+    except (OSError, IOError) as err:
+        print("File doesn't exist !")
+        return -1
     return data_dict
 
 

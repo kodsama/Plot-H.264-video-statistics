@@ -3,8 +3,7 @@
 """
 Handles loading of specified plugins
 """
-from os import path
-from common import list_files_in_dir
+from os import path, walk, remove
 from re import search
 import unittest
 import inject
@@ -15,6 +14,51 @@ PLUGINS_NAME = {}
 GOOD_TO_GO = False
 #Key so search for that is valid
 PLUGIN_TYPES = '(get|parse|plot|algo)'
+
+def list_files_in_dir(root_path, filetypes):
+    """
+    List files in directory and subdirectory of path and return them as list
+    root_path is a string of the path to walk into
+    filetypes is a list of the files filetypes (without dot)
+    """
+    #Do some check on arguments
+    if root_path is None or filetypes is None:
+        print("root_path or arguments is None, shouldn't happend")
+        return -1
+    elif not isinstance(root_path, str):
+        print("expected a %s, not a %s" % (str, type(root_path)))
+        return -1
+    elif not path.isdir(root_path):
+        print("%s is not a directory" % root_path)
+        return -1
+    elif not isinstance(filetypes, (list, tuple)):
+        print("expected a %s or %s, not a %s" % (list, tuple, type(filetypes)))
+        return -1
+    #format strings
+    filetypes = [i if not i.startswith('.') else i[1:] for i in filetypes]
+
+    total_list = []
+    for path_found, subdirs, files in walk(root_path, topdown=True):
+        for name in files:
+            if path.splitext(name)[1][1:] in filetypes:
+                total_list.append(path.join(path_found, name))
+    return total_list
+
+def delete_files_in_dir(root_path, filetypes):
+    """
+    Delete every files with the extension listed in ext from path
+    root_path is a string of the path to walk into
+    filetypes is a list of the files filetypes (without dot)
+    """
+    #Get every csv files in directory
+    files = list_files_in_dir(root_path, filetypes)
+    for f in files:
+        fullpath = path.join(root_path, f)
+        try:
+            remove(fullpath)
+        except OSError:
+            pass
+    return
 
 def plugins_binding(binder):
     """
@@ -173,7 +217,25 @@ class TestPlugin(unittest.TestCase):
         test = {'get': "mplayer", 'parse': "mplayer", 'plot': "matplotlib"}
         self.failIf(load_from_dict(test) < 0)
 
+    def test_list_files_in_dir(self):
+        """
+        unittest for list_files_in_dir
+        """
+        #Check success (parent should have python files)
+        folder = path.dirname(path.realpath(__file__))
+        res = list_files_in_dir(folder, ('py',))
+        self.failUnless(isinstance(res, list))
+        #Check stupid parameters
+        res = list_files_in_dir(10, ('py',))
+        self.failIf(isinstance(res, list))
+        res = list_files_in_dir(folder, 10)
+        self.failIf(isinstance(res, list))
+        #Check empty list
+        res = list_files_in_dir(folder, ('zodkdufbzj',))
+        self.failUnless(isinstance(res, list))
+
     #Missing plugins_binding unittest (always returns 0 anyway)
+    #Missing delete_files_in_dir unittest as it needs files to delete
 
 if __name__ == "__main__":
     unittest.main()

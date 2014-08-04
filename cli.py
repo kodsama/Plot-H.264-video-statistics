@@ -6,7 +6,6 @@ Gets data from a video (most likely H.264 stream) using mplayer and plots it
 import argparse
 from os import path, remove
 from params import VideoParameters, FolderOfVideos
-from common import delete_files_in_dir
 import plugin
 import get
 import parse
@@ -140,9 +139,9 @@ def video_stat_plot(args):
             if (vid_properties.stat_file is not None and
                path.exists(vid_properties.stat_file)):
                 remove(vid_properties.stat_file)
-        #Delete files in the software path (stored here if no out_path provided)
-        delete_files_in_dir(path.dirname(path.realpath(__file__)),
-                            ("stats", "log"))
+        #Delete files in the software path (stored if no out_path provided)
+        plugin.delete_files_in_dir(path.dirname(path.realpath(__file__)),
+                                   ("stats", "log"))
     return
 
 

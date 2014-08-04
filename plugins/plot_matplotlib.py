@@ -7,6 +7,45 @@ from matplotlib import pyplot as plt
 from os import environ
 import unittest
 
+def create(options=None):
+    """
+    Create a figure handler with parameters and returns it
+    """
+    if options is not None and not isinstance(options, dict):
+        print("createc: options is %s, expected %s" % (type(options), dict))
+        return -1
+    #Create figure
+    if 'size' in options and isinstance(options['size'], tuple):
+        figure = plt.figure(figsize=options['size'])
+    else:
+        figure = plt.figure()
+    #Add other parameters if needed
+    if 'title' in options:
+        figure.suptitle(options['title'])
+    return figure
+
+def save(options):
+    """
+    Create a figure handler with parameters and returns it
+    """
+    if options is not None and not isinstance(options, dict):
+        print("save: options is %s, expected %s" % (type(options), dict))
+        return -1
+    if not options['filename'] or not isinstance(options['filename'], str):
+        print("save: filename is %s, expected %s" % (type(filename), str))
+        return -1
+    filename = options['filename']
+    del options['filename']
+    plt.savefig(filename, **options)
+    return 0
+
+def show(options=None):
+    """
+    Create a figure handler with parameters and returns it
+    """
+    plt.show()
+    return 0
+
 def plot(params, x_val, y_vals, texts=None):
     """
     Plot graph with data, returns the pointer to the plot
