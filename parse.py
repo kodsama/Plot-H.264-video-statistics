@@ -11,6 +11,10 @@ import inject
 def parse_stats(par):
     """
     Detects if it is a folder or file and get stats
+    Arguments:
+        par: FolderOfVideos or VideoParaneters object
+    Returns:
+        int of the number of errors
     """
     ret = -1
     if isinstance(par, FolderOfVideos):
@@ -25,6 +29,10 @@ def parse_stats(par):
 def parse_multiple_stats(par):
     """
     Plays the videos pointed to in par, plays it an returns path to stat files
+    Arguments:
+        par: FolderOfVideos object
+    Returns:
+        int of the number of errors
     """
     if not isinstance(par, FolderOfVideos):
         print("parse_multiple_stats:%s is not %s" % (type(par), FolderOfVideos))
@@ -34,32 +42,39 @@ def parse_multiple_stats(par):
         return -1
 
     errors = 0
-    for files in par.videos:
-        filename = path.split(files.in_file)[1]
-        print("Processing %s" % filename)
-        if parse_single_stats(par=files) < 0:
-            errors += 1
-
+    try:
+        for files in par.videos:
+            filename = path.split(files.in_file)[1]
+            print("Processing %s" % filename)
+            if parse_single_stats(par=files) < 0:
+                errors += 1
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("search_plugin", err))
+        return -1
     return errors
 
 def parse_single_stats(par):
     """
     Plays the video pointed to in par, plays it an returns path to stat file
+    Arguments:
+        par: VideoParameters object
+    Returns:
+        int of the number of errors
     """
-    if not isinstance(par, VideoParameters):
-        print("parse_single_stats:%s is not %s" % (type(par), VideoParameters))
-        return -1
-    #Check that we are good to go
-    par.check_if_good_to_parse()
-    if not par.good_to_parse:
-        print("Missing parameters to parse video")
-        return -1
-    #Inject plugin
-    parse_plugin = inject.instance('parse')
+    try:
+        #Check that we are good to go
+        par.check_if_good_to_parse()
+        if not par.good_to_parse:
+            print("Missing parameters to parse video")
+            return -1
+        #Inject plugin
+        parse_plugin = inject.instance('parse')
 
-    #Parse vstat file
-    ret = parse_plugin.parse(par.stat_file, par.vid_data)
-
+        #Parse vstat file
+        ret = parse_plugin.parse(par.stat_file, par.vid_data)
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("parse_single_stats", err))
+        return -1
     return ret
 
 

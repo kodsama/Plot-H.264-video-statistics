@@ -18,24 +18,22 @@ PLUGIN_TYPES = '(get|parse|plot|algo)'
 def list_files_in_dir(root_path, filetypes):
     """
     List files in directory and subdirectory of path and return them as list
-    root_path is a string of the path to walk into
-    filetypes is a list of the files filetypes (without dot)
+    Arguments:
+        root_path: str of the path to search in
+        filetypes: list of the filetypes (without dot in front)
+    Returns:
+        list of found file path
     """
     #Do some check on arguments
-    if root_path is None or filetypes is None:
-        print("root_path or arguments is None, shouldn't happend")
+    try:
+        if not path.isdir(root_path):
+            print("%s:%s is not a directory" % ("list_files_in_dir", root_path))
+            return -1
+        #format strings
+        filetypes = [i if not i.startswith('.') else i[1:] for i in filetypes]
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("list_files_in_dir", err))
         return -1
-    elif not isinstance(root_path, str):
-        print("expected a %s, not a %s" % (str, type(root_path)))
-        return -1
-    elif not path.isdir(root_path):
-        print("%s is not a directory" % root_path)
-        return -1
-    elif not isinstance(filetypes, (list, tuple)):
-        print("expected a %s or %s, not a %s" % (list, tuple, type(filetypes)))
-        return -1
-    #format strings
-    filetypes = [i if not i.startswith('.') else i[1:] for i in filetypes]
 
     total_list = []
     for path_found, subdirs, files in walk(root_path, topdown=True):
@@ -47,68 +45,80 @@ def list_files_in_dir(root_path, filetypes):
 def delete_files_in_dir(root_path, filetypes):
     """
     Delete every files with the extension listed in ext from path
-    root_path is a string of the path to walk into
-    filetypes is a list of the files filetypes (without dot)
+    Arguments:
+        root_path: str of the path to search in
+        filetypes: list of the filetypes (without dot in front)
+    Returns:
+        zero, deletes existing files found
     """
     #Get every csv files in directory
-    files = list_files_in_dir(root_path, filetypes)
+    try:
+        files = list_files_in_dir(root_path, filetypes)
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("delete_files_in_dir", err))
+        return -1
     for f in files:
         fullpath = path.join(root_path, f)
         try:
             remove(fullpath)
         except OSError:
             pass
-    return
+    return 0
 
 def plugins_binding(binder):
     """
     Inject binder configuration function
+    Arguments:
+        binder: binder class
+    Returns:
+        zero, bind module to binder
     """
-    for key, plug in PLUGINS_NAME.items():
-        if not isinstance(key, str) or not isinstance(plug, str):
-            print("plugins_binding:%s is not %s or" % (type(key), str))
-            print("                %s is not %s" % (type(plug), str))
-            continue
-        binder.bind(key, __import__(plug, fromlist=["*"]))
+    try:
+        for key, plug in PLUGINS_NAME.items():
+            binder.bind(key, __import__(plug, fromlist=["*"]))
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("plugins_binding", err))
+        return -1
     return 0
 
 def load_from_dict(plugin_dict, plugins_path="plugins"):
     """
     Loads plugins from a dictionnary.
-    The key is the plugin type, value is the string to search
-    For success, at least get, parse and plot must be loaded
+    Arguments:
+        plugin_dict: dict contains key as plugin type, value is regex to search
+        plugins_path: str of the plugin directory
+    Returns:
+        zero, finds and binder modules
     """
     global PLUGINS_NAME
-    if not isinstance(plugin_dict, dict):
-        print("load_from_dict:%s is not %s" % (type(plugin_dict), dict))
-        return -1
-    if not isinstance(plugins_path, str):
-        print("load_from_dict:%s is not %s" % (type(plugins_path), str))
-        return -1
     #Go through plugins to load
     plugins_loaded = 0
-    for key, value in plugin_dict.items():
-        if search(PLUGIN_TYPES, key) is not None:
-            regex = ''.join([i for i in key if not i.isdigit()])
-            regex = "%s.*%s" % (regex, str(value))
-            plg = search_plugin(regex, plugins_path=plugins_path)
-            if isinstance(plg, str):
-                if not key in PLUGINS_NAME:
-                    PLUGINS_NAME[key] = plg
-                    plugins_loaded += 1
+    try:
+        for key, value in plugin_dict.items():
+            if search(PLUGIN_TYPES, key) is not None:
+                regex = ''.join([i for i in key if not i.isdigit()])
+                regex = "%s.*%s" % (regex, str(value))
+                plg = search_plugin(regex, plugins_path=plugins_path)
+                if isinstance(plg, str):
+                    if not key in PLUGINS_NAME:
+                        PLUGINS_NAME[key] = plg
+                        plugins_loaded += 1
+                    else:
+                        print("\'%s\' is \'%s\'" % (key, PLUGINS_NAME[key]))
                 else:
-                    print("\'%s\' already is \'%s\'" % key, PLUGINS_NAME[key])
-            else:
-                print("plugin regex:%s not found in %s" %(regex, plugins_path))
+                    print("plugin:%s not found in %s" % (regex, plugins_path))
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("load_from_dict", err))
+        return -1
 
     #Check that we loaded everything (or at list the needed ones)
     check_good_to_go()
     if not GOOD_TO_GO:
-        print("load_from_dict: Missing plugin to go further")
+        print("%s: Missing plugin to go further" % load_from_dict)
         return -1
     elif plugins_loaded < len(plugin_dict):
-        print("load_from_dict: Could not load some plugins")
-        print("load_from_dict: get, parse, plot loaded, continue anyway")
+        print("%s:Could not load some plugins" % load_from_dict)
+        print("%s: get, parse, plot loaded, continue anyway" % load_from_dict)
     #Create shared injector and linked plugins
     inject.configure(plugins_binding)
     return 0
@@ -116,7 +126,10 @@ def load_from_dict(plugin_dict, plugins_path="plugins"):
 def check_good_to_go():
     """
     Check that we loaded at least the get, parse and plot plugin
-    Return True if so, False otherwise (write this to variable too)
+    Arguments:
+        None
+    Returns:
+        True if everything is loaded, False otherwise
     """
     global GOOD_TO_GO
     if (not 'get' in PLUGINS_NAME or
@@ -130,23 +143,26 @@ def check_good_to_go():
 def search_plugin(plugin_regex, plugins_path="plugins"):
     """
     Load a plugin by its name, if more than one is found, returns None
+    Arguments:
+        plugin_regex: str of plugin regex to search
+        plugins_path: str of the plugin directory
+    Returns:
+        str of found plugin path
     """
     res = None
-    if not isinstance(plugin_regex, str):
-        print("search_plugin:%s is not %s" % (type(plugin_regex), str))
-        return res
-    if not isinstance(plugins_path, str):
-        print("search_plugin:%s is not %s" % (type(plugins_path), str))
-        return res
-    folder = path.join(path.dirname(path.abspath(__file__)), plugins_path)
-    # check subfolders
-    lst = list_files_in_dir(folder, ('py',))
-    to_load = []
-    for plugin in lst:
-        filename = path.split(plugin)[1]
-        if search(plugin_regex, filename) is not None:
-            relative_path = "%s.%s" % (plugins_path, filename[:-3])
-            to_load.append(relative_path)
+    try:
+        folder = path.join(path.dirname(path.abspath(__file__)), plugins_path)
+        # check subfolders
+        lst = list_files_in_dir(folder, ('py',))
+        to_load = []
+        for plugin in lst:
+            filename = path.split(plugin)[1]
+            if search(plugin_regex, filename) is not None:
+                relative_path = "%s.%s" % (plugins_path, filename[:-3])
+                to_load.append(relative_path)
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("search_plugin", err))
+        return -1
     # Return the module if single
     if len(to_load) == 1:
         res = str(to_load[0])

@@ -11,16 +11,19 @@ import inject
 def add_markers(par, curve):
     """
     Create markers if needed for the specified curve
+    Arguments:
+        par: VideoParameters or FolderOfVideos object
+        curve: str of the curve data to retrieve from vid_data
+    Returns:
+        list of dict containing the parameters/data to plot
     """
     #Inject plugins
-    algo_plugin = inject.instance('algo')
+    try:
+        algo_plugin = inject.instance('algo')
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("add_markers", err))
+        return -1
 
-    if not isinstance(par, VideoParameters):
-        print("add_markers:%s is not %s" % (type(par), VideoParameters))
-        return -1
-    if not isinstance(curve, str):
-        print("add_markers:%s is not %s" % (type(par), str))
-        return -1
     graphs = []
     if par.frametype_markers & 1: #B-frame markers
         to_plot = {
@@ -53,29 +56,38 @@ def add_markers(par, curve):
 def plot_single_stats(par):
     """
     Plot a single video stats data
+    Arguments:
+        par: VideoParameters or FolderOfVideos object
+    Returns:
+        zero and plot/save figure
     """
-    if not isinstance(par, VideoParameters):
-        print("plot_single_stats:%s is not %s" % (type(par), VideoParameters))
-        return -1
     #
     #Check that we are good to go
     #
     try:
         par.check_if_good_to_plot()
-    except:
-        print("Error checking if good to plot, is object VideoParameters ?")
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("plot_single_stats", err))
         return -1
     if not par.good_to_plot:
         print("Missing parameters to plot video")
         return -1
     #Inject plugins
-    plot_plugin = inject.instance('plot')
-    algo_plugin = inject.instance('algo')
+    try:
+        plot_plugin = inject.instance('plot')
+        algo_plugin = inject.instance('algo')
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("plot_single_stats", err))
+        return -1
 
     #
     #Create picture title
     #
-    filename = path.splitext(path.basename(par.stat_file))[0]
+    try:
+        filename = path.splitext(path.basename(par.stat_file))[0]
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("plot_single_stats", err))
+        return -1
     test_str = []
     test_str.append("Video: %s" % filename)
     test_str.append("              maximum bitrate:%s" % par.bitrate_target)
@@ -365,22 +377,31 @@ def plot_single_stats(par):
 def plot_multiple_stats(par):
     """
     Plot every scenarios
+    Arguments:
+        par: FolderOfVideos object
+    Returns:
+        int of the number of errors
     """
-    if not isinstance(par, FolderOfVideos):
-        print("plot_multiple_stats:%s is not %s" % (type(par), FolderOfVideos))
-        return -1
     #Get every stat files in directory
     errors = 0
-    for files in par.videos:
-        filename = path.split(files.in_file)[1]
-        print("Processing %s" % filename)
-        if plot_single_stats(files) < 0:
-            errors += 1
+    try:
+        for files in par.videos:
+            filename = path.split(files.in_file)[1]
+            print("Processing %s" % filename)
+            if plot_single_stats(files) < 0:
+                errors += 1
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("plot_multiple_stats", err))
+        return -1
     return errors
 
 def plot_vid_stats(par):
     """
     Detects if it is a folder or file and plot stats
+    Arguments:
+        par: VideoParameters object
+    Returns:
+        int of the number of errors
     """
     ret = -1
     if isinstance(par, FolderOfVideos):

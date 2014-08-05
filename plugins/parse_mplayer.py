@@ -8,6 +8,11 @@ import unittest
 def parse(stat_file, data_dict):
     """
     Parse the vstat file and retrieve its output in data_dict
+    Arguments:
+        stat_file: str of the path to the file with the statistics
+        data_dict: dict which will contain the output data
+    Returns:
+        dict which contains the output data
     """
     #Data positions in the vstat file
     #frame_number = 1 #Counted manually
@@ -19,24 +24,20 @@ def parse(stat_file, data_dict):
     ave_br = 13
     frame_type = 15
 
-    if not isinstance(stat_file, str):
-        print("parse: stat_file is %s not %s" % (type(stat_file), str))
-        return -1
-    if not isinstance(data_dict, dict):
-        print("parse: data_dict is %s not %s" % (type(stat_file), str))
+    try:
+        #Create lists in dictionnary:
+        data_dict['type'] = []
+        data_dict['qp'] = []
+        data_dict['size'] = []
+        data_dict['bitrate_mplayer'] = []
+        data_dict['bitrate_average'] = []
+        data_dict['frame_timestamp'] = []
+        data_dict['frame_size_sum'] = []
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("parse", err))
         return -1
 
-    #Create lists in dictionnary:
-    data_dict['type'] = []
-    data_dict['qp'] = []
-    data_dict['size'] = []
-    data_dict['bitrate_mplayer'] = []
-    data_dict['bitrate_average'] = []
-    data_dict['frame_timestamp'] = []
-    data_dict['frame_size_sum'] = []
-    #Parse file
     frames = 1
-
     #Open file
     try:
         with open(stat_file) as stats:
@@ -46,7 +47,7 @@ def parse(stat_file, data_dict):
                 data_dict['type'].append(line[frame_type])
                 #QP
                 current_qp = int(float(line[qp_value]))
-                if (current_qp >= 1 and current_qp <= 51):
+                if current_qp >= 1 and current_qp <= 51:
                     data_dict['qp'].append(current_qp)
                 else:
                     print("QP isn't sane, skipping frame")
@@ -67,16 +68,13 @@ def parse(stat_file, data_dict):
                 data_dict['frame_size_sum'].append(float(line[sum_size][:-2]))
                 frames += 1
     except AttributeError as err:
-        print("%s: Unexpected data after frame %d" % (err, frames))
+        print("%s:%s frame:%d" % ("parse", err, frames))
         return -1
     except IndexError as err:
-        print("%s: Unexpected data after frame %d" % (err, frames))
-        return -1
-    except IndexError as err:
-        print("File seems empty !")
+        print("%s:%s frame:%d" % ("parse", err, frames))
         return -1
     except (OSError, IOError) as err:
-        print("File doesn't exist !")
+        print("%s:%s" % ("parse", err))
         return -1
     return 0
 

@@ -15,10 +15,13 @@ def handle_direct_call():
     """
     Handles function calls from shell
     """
-    arg_dict = parse_arguments()
-    if not isinstance(arg_dict, dict):
+    try:
+        arg_dict = parse_arguments()
+        video_stat_plot(arg_dict)
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("handle_direct_call", err))
         return -1
-    video_stat_plot(arg_dict)
+    return 0
 
 def parse_arguments():
     """
@@ -115,18 +118,22 @@ def video_stat_plot(args):
         print("Path/File doesn't exist !")
         return -1
 
-    ret = get.get_vid(vid_properties)
-    if ret is None:
-        ret = 999
-    print("Get encountered error(s) with %d files" % ret)
-    ret = parse.parse_stats(vid_properties)
-    if ret is None:
-        ret = 999
-    print("Parse encountered error(s) with %d files" % ret)
-    ret = plot.plot_vid_stats(vid_properties)
-    if ret is None:
-        ret = 999
-    print("Plot encountered error(s) with %d file" % ret)
+    try:
+        ret = get.get_vid(vid_properties)
+        if ret is None:
+            ret = 999
+        print("Get encountered error(s) with %d files" % ret)
+        ret = parse.parse_stats(vid_properties)
+        if ret is None:
+            ret = 999
+        print("Parse encountered error(s) with %d files" % ret)
+        ret = plot.plot_vid_stats(vid_properties)
+        if ret is None:
+            ret = 999
+        print("Plot encountered error(s) with %d file" % ret)
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("parse_single_stats", err))
+        return -1
 
     #If we don't want to save, remove file
     if args['save'] == False:
