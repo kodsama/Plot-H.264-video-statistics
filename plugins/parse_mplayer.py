@@ -78,7 +78,7 @@ def parse(stat_file, data_dict):
     except (OSError, IOError) as err:
         print("File doesn't exist !")
         return -1
-    return data_dict
+    return 0
 
 
 class TestParseMplayerPlugin(unittest.TestCase):
