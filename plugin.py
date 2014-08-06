@@ -163,8 +163,10 @@ class TestPlugin(unittest.TestCase):
         """
         unittest for check_good_to_go
         """
+        global PLUGINS_NAME
         #Missing parameters
         filename = path.splitext(path.basename(__file__))[0]
+        PLUGINS_NAME = {}
         PLUGINS_NAME['get'] = filename
         PLUGINS_NAME['parse'] = filename
         self.failIf(check_good_to_go() or GOOD_TO_GO)
