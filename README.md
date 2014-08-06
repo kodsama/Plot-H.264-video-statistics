@@ -1,5 +1,8 @@
 mplayer - plot H.264 video data
 ======================
+[![](http://img.shields.io/badge/license-GnuGPL3-brightgreen.svg)](http://img.shields.io/badge/license-GnuGPL3-brightgreen.svg)
+[![GitHub version](https://badge.fury.io/gh/MaralAfris%2FPlot-H.264-video-statistics.svg)](http://badge.fury.io/gh/MaralAfris%2FPlot-H.264-video-statistics)
+[![Build Status](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics.svg)](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics)
 
 Draw statistics from H.264 video(s) (single video or in a folder).
 Information are provided by mplayer vstats and then displayed as graphs.
@@ -24,10 +27,6 @@ It uses apt-get and PyPi to install packages.
     $ ./INSTALL.sh
 
 If you use another linux distribution please feel free to complete this script and push the changes
-
-Build Status
------
-[![Build Status](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics.svg)](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics)
 
 Dependencies
 -----
