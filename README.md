@@ -28,6 +28,7 @@ If you use another linux distribution please feel free to complete this script a
 Build Status
 -----
 [![Build Status](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics.svg)](https://travis-ci.org/MaralAfris/Plot-H.264-video-statistics)
+[![Coverage Status](https://img.shields.io/coveralls/MaralAfris/Plot-H.264-video-statistics.svg)](https://coveralls.io/r/MaralAfris/Plot-H.264-video-statistics)
 
 Dependencies
 -----

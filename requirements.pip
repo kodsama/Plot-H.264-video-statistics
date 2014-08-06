@@ -1,7 +1,7 @@
 #PyPy (pip) package requirements
 #Use "pip freeze | grep *package*" to know installed version
 
-matplotlib    #Worked with 1.3.1
-numpy         #Worked with 1.8.1
-virtualenv    #Worked with 1.11.4
-inject        #Worked with 3.1.1
+matplotlib       #Worked with 1.3.1
+numpy            #Worked with 1.8.1
+virtualenv       #Worked with 1.11.4
+inject           #Worked with 3.1.1
