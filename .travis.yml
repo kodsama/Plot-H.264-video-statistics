@@ -8,6 +8,11 @@ notifications:
   email: false
 # command to install dependencies, e.g. pip install -r requirements.txt --use-mirrors
 # Does not use INSTALL.sh as we only use pip
-install: pip install -r requirements.pip
+install:
+  - pip install -r requirements.pip
+  - pip install coveralls
 # command to run tests, e.g. python setup.py test
-script:  python -m unittest discover --p '*.py' --verbose
+script:
+    coverage run --source=./ test.py
+after_success:
+    coveralls

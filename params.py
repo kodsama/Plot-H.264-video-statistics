@@ -512,6 +512,7 @@ class TestParams(unittest.TestCase):
 
         #Check set_in_file
         fil = path.realpath(__file__)
+        self.vid.in_file = None
         self.vid.set_in_file(fil + "Nothing--")
         self.failIf(isinstance(self.vid.in_file, str))
         self.vid.set_in_file(8)
@@ -544,6 +545,7 @@ class TestParams(unittest.TestCase):
         self.failIf(isinstance(self.vid.stat_file, str))
 
         #Check set_plugins
+        self.vid.plugins = 0
         self.vid.set_plugins(8)
         self.failIf(isinstance(self.vid.plugins, dict))
         plugs = {'get': "mplayer", 'parse': "mplayer", 'plot': "matplotlib"}
