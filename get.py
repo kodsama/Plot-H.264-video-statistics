@@ -13,28 +13,36 @@ import inject
 def newest_file_in_path(root_path, file_reg):
     """
     Returns the path of the newest version of a file in root_path
-    The file is searched using the file_reg regular expression
+    Arguments:
+        root_path: str of the path to search in
+        file_reg: str of the regex to search
+    Returns:
+        str path to found file
     """
     got_file = None
-    if not isinstance(root_path, str) or not isinstance(file_reg, str):
-        print("root_path, file_reg should be %s not %s or %s"
-            % (type(root_path), type(file_reg), type(str)))
-        return -1
-    for fname in glob(path.join(root_path, file_reg)):
-        if got_file is None:
-            got_file = path.join(root_path, fname)
-        else:
-            dup_file = path.join(root_path, fname)
-            time_file = ctime(path.getmtime(dup_file))
-            time_vstat = ctime(path.getmtime(got_file))
-            if time_file > time_vstat:
-                #Replace old file by newest
+    try:
+        for fname in glob(path.join(root_path, file_reg)):
+            if got_file is None:
                 got_file = path.join(root_path, fname)
+            else:
+                dup_file = path.join(root_path, fname)
+                time_file = ctime(path.getmtime(dup_file))
+                time_vstat = ctime(path.getmtime(got_file))
+                if time_file > time_vstat:
+                    #Replace old file by newest
+                    got_file = path.join(root_path, fname)
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("newest_file_in_path", err))
+        return -1
     return got_file
 
 def get_vid(par):
     """
     Detects if it is a folder or file and get stats
+    Arguments:
+        par: VideoParameters object
+    Returns:
+        int of the number of errors
     """
     ret = -1
     if isinstance(par, FolderOfVideos):
@@ -49,34 +57,44 @@ def get_vid(par):
 def get_multiple_vid(par):
     """
     Plays the videos pointed to in par, plays it an returns path to stat files
+    Arguments:
+        par: FolderOfVideos object
+    Returns:
+        int of the number of errors
     """
-    if not isinstance(par, FolderOfVideos):
-        print("get_multiple_vid:%s is not %s" % (type(par), FolderOfVideos))
-        return -1
     #Process files in folder
-    par.create_video_tree()
-    errors = 0
-    for files in par.videos:
-        filename = path.split(files.in_file)[1]
-        print("Processing %s" % filename)
-        if get_single_vid(par=files) < 0:
-            errors += 1
+    try:
+        par.create_video_tree()
+        errors = 0
+        for files in par.videos:
+            filename = path.split(files.in_file)[1]
+            print("Processing %s" % filename)
+            if get_single_vid(par=files) < 0:
+                errors += 1
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("get_multiple_vid", err))
+        return -1
     return errors
 
 def get_single_vid(par):
     """
     Plays the video pointed to in par, plays it an returns path to stat file
+    Arguments:
+        par: VideoParameters object
+    Returns:
+        int of the number of errors
     """
-    if not isinstance(par, VideoParameters):
-        print("get_multiple_vid:%s is not %s" % (type(par), VideoParameters))
+    try:
+        #Check that we are good to go
+        par.check_if_good_to_get()
+        if not par.good_to_get:
+            print("Missing parameters to fetch video")
+            return -1
+        #Inject plugin
+        get_plugin = inject.instance('get')
+    except (AttributeError, TypeError) as err:
+        print("%s:%s" % ("get_single_vid", err))
         return -1
-    #Check that we are good to go
-    par.check_if_good_to_get()
-    if not par.good_to_get:
-        print("Missing parameters to fetch video")
-        return -1
-    #Inject plugin
-    get_plugin = inject.instance('get')
 
     #Rebase script to out_path (to save the vstat files in correct location)
     if par.out_file is not None:
