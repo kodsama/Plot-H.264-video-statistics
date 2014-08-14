@@ -125,11 +125,12 @@ def get_single_vid(par):
         print("ERROR: Can't find vstat file")
         return result
     if par.out_file is not None:
-        par.set_stat_file(par.out_file + ".stats")
+        name = par.out_file + ".stats"
+        rename(vstat_file, name)
+        par.set_stat_file(name)
     else:
         print("Please provide out_file !")
         return -1
-    rename(vstat_file, par.stat_file)
     return result
 
 

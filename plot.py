@@ -84,7 +84,7 @@ def plot_single_stats(par):
     #Create picture title
     #
     try:
-        filename = path.splitext(path.basename(par.stat_file))[0]
+        filename = path.splitext(path.basename(par.out_file))[0]
     except (AttributeError, TypeError) as err:
         print("%s:%s" % ("plot_single_stats", err))
         return -1
@@ -362,7 +362,7 @@ def plot_single_stats(par):
     #Save to png (after resize)
     #
     if par.save:
-        save_file = path.splitext(par.stat_file)[0] + ".png"
+        save_file = path.splitext(par.out_file)[0] + ".png"
         plot_plugin.save({'filename': save_file, 'format': 'png', 'dpi': 100,
                           'bbox_inches': 'tight'})
 
@@ -371,7 +371,7 @@ def plot_single_stats(par):
     #
     if par.display:
         plot_plugin.show()
-    print(">>> Finished plotting %s" % par.stat_file)
+    print(">>> Finished plotting %s" % par.out_file)
     return 0
 
 def plot_multiple_stats(par):
