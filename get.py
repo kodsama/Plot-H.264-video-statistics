@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
+# Copyright (C) 2014 Alexandre Martins (a.k.a Maral Afris)
+#
+# This program is subject to the terms and conditions of the GPLv3 license
+# Please refer to file 'LICENSE' of the code package.
 """
 Gets data from a video (most likely H.264 stream) using mplayer and plots it
 """
@@ -64,7 +68,6 @@ def get_multiple_vid(par):
     """
     #Process files in folder
     try:
-        par.create_video_tree()
         errors = 0
         for files in par.videos:
             filename = path.split(files.in_file)[1]
@@ -95,6 +98,9 @@ def get_single_vid(par):
     except (AttributeError, TypeError) as err:
         print("%s:%s" % ("get_single_vid", err))
         return -1
+    if par.stat_file is not None:
+        print("get_single_vid: It seems that the stats are already here !")
+        return 0
 
     #Rebase script to out_path (to save the vstat files in correct location)
     if par.out_file is not None:
@@ -123,11 +129,12 @@ def get_single_vid(par):
         print("ERROR: Can't find vstat file")
         return result
     if par.out_file is not None:
-        par.set_stat_file(par.out_file + ".stats")
+        name = par.out_file + ".stats"
+        rename(vstat_file, name)
+        par.set_stat_file(name)
     else:
         print("Please provide out_file !")
         return -1
-    rename(vstat_file, par.stat_file)
     return result
 
 
