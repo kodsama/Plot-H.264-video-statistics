@@ -69,16 +69,11 @@ class VideoParameters(object):
         that they are the correct type
         """
         if (not isinstance(self.in_file, str) or
-            (not isinstance(self.out_file, str) and self.save == True) or
-            not 'get' in self.plugins or
-            not isinstance(self.framerate, int)):
-            self.good_to_get = False
-        elif self.display == False and self.save == False:
+            not path.isfile(self.in_file) or
+            not 'get' in self.plugins):
             self.good_to_get = False
         else:
             self.good_to_get = True
-        if not isinstance(self.frametype_markers, int):
-            self.good_to_get = False
         return self.good_to_get
 
 
@@ -89,8 +84,8 @@ class VideoParameters(object):
         that they are the correct type
         """
         if (not isinstance(self.stat_file, str) or
-            not isinstance(self.stat_file, str) or
-            not path.isfile(self.stat_file)):
+            not path.isfile(self.stat_file) or
+            not 'parse' in self.plugins):
             self.good_to_parse = False
         else:
             self.good_to_parse = True
@@ -103,10 +98,9 @@ class VideoParameters(object):
         Parameters must be set through the class functions to ensure
         that they are the correct type
         """
-        if (not isinstance(self.stat_file, str) or
-            not isinstance(self.framerate, int)):
+        if self.display == False and self.save == False:
             self.good_to_plot = False
-        elif self.display == False and self.save == False:
+        elif not isinstance(self.out_file, str) and self.save == True:
             self.good_to_plot = False
         else:
             self.good_to_plot = True
@@ -131,6 +125,9 @@ class VideoParameters(object):
             print("in_file doesn't exist !")
             return -1
         self.in_file = string
+        #Check if it is a stat file, if yes assign to stat_file
+        if path.splitext(self.in_file)[1] == ".stats":
+            self.set_stat_file(self.in_file)
         #Changed the input file, may have to re-compute output file
         if isinstance(self.out_path, str):
             self.set_out_file()
@@ -203,10 +200,10 @@ class VideoParameters(object):
         """
         #Reset variable as we changed the stat file
         self.good_to_plot = False
-        if isinstance(string, str):
+        if isinstance(string, str) and path.isfile(path.abspath(string)):
             self.stat_file = path.abspath(string)
         else:
-            print("stat_file:%s is not %s" % (type(string), str))
+            print("stat_file:%s is not %s or exist ?" % (type(string), str))
             self.stat_file = None
             return -1
         return 0

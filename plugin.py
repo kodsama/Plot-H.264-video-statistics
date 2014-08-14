@@ -112,33 +112,12 @@ def load_from_dict(plugin_dict, plugins_path="plugins"):
         return -1
 
     #Check that we loaded everything (or at list the needed ones)
-    check_good_to_go()
-    if not GOOD_TO_GO:
-        print("%s: Missing plugin to go further" % load_from_dict)
-        return -1
-    elif plugins_loaded < len(plugin_dict):
+    if plugins_loaded < len(plugin_dict):
         print("%s:Could not load some plugins" % load_from_dict)
         print("%s: get, parse, plot loaded, continue anyway" % load_from_dict)
     #Create shared injector and linked plugins
     inject.configure(plugins_binding)
     return 0
-
-def check_good_to_go():
-    """
-    Check that we loaded at least the get, parse and plot plugin
-    Arguments:
-        None
-    Returns:
-        True if everything is loaded, False otherwise
-    """
-    global GOOD_TO_GO
-    if (not 'get' in PLUGINS_NAME or
-        not 'parse' in PLUGINS_NAME or
-        not 'plot' in PLUGINS_NAME):
-        GOOD_TO_GO = False
-    else:
-        GOOD_TO_GO = True
-    return GOOD_TO_GO
 
 def search_plugin(plugin_regex, plugins_path="plugins"):
     """
@@ -175,23 +154,6 @@ class TestPlugin(unittest.TestCase):
     """
     Unittest
     """
-    def test_check_good_to_go(self):
-        """
-        unittest for check_good_to_go
-        """
-        global PLUGINS_NAME
-        #Missing parameters
-        filename = path.splitext(path.basename(__file__))[0]
-        PLUGINS_NAME = {}
-        PLUGINS_NAME['get'] = filename
-        PLUGINS_NAME['parse'] = filename
-        self.failIf(check_good_to_go() or GOOD_TO_GO)
-        PLUGINS_NAME['nothing'] = filename
-        self.failIf(check_good_to_go() or GOOD_TO_GO)
-        #Have at least the 3 minimum plugins loaded
-        PLUGINS_NAME['plot'] = filename
-        self.failUnless(check_good_to_go() and GOOD_TO_GO)
-
     def search_plugin(self):
         """
         unittest for load_plugin

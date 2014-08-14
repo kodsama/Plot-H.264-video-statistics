@@ -64,7 +64,6 @@ def get_multiple_vid(par):
     """
     #Process files in folder
     try:
-        par.create_video_tree()
         errors = 0
         for files in par.videos:
             filename = path.split(files.in_file)[1]
@@ -95,6 +94,9 @@ def get_single_vid(par):
     except (AttributeError, TypeError) as err:
         print("%s:%s" % ("get_single_vid", err))
         return -1
+    if par.stat_file is not None:
+        print("get_single_vid: It seems that the stats are already here !")
+        return 0
 
     #Rebase script to out_path (to save the vstat files in correct location)
     if par.out_file is not None:

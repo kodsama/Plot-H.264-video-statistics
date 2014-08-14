@@ -108,12 +108,13 @@ def video_stat_plot(args):
         print("Error loading plugins")
         return -1
 
-    #Check parameters
+    #Create params instances depending on input type
     if path.isfile(args['in_path']):
         args['in_file'] = args['in_path']
         vid_properties = VideoParameters(args)
     elif path.isdir(args['in_path']):
         vid_properties = FolderOfVideos(args)
+        vid_properties.create_video_tree()
     else:
         print("Path/File doesn't exist !")
         return -1
@@ -140,11 +141,13 @@ def video_stat_plot(args):
         if isinstance(vid_properties, FolderOfVideos):
             for st_file in vid_properties.videos:
                 if (st_file.stat_file is not None and
-                   path.exists(st_file.stat_file)):
+                   path.exists(st_file.stat_file) and
+                   st_file.in_file != st_file.stat_file):
                     remove(st_file.stat_file)
         elif isinstance(vid_properties, VideoParameters):
             if (vid_properties.stat_file is not None and
-               path.exists(vid_properties.stat_file)):
+               path.exists(vid_properties.stat_file) and
+               vid_properties.in_file != vid_properties.stat_file):
                 remove(vid_properties.stat_file)
         #Delete files in the software path (stored if no out_path provided)
         plugin.delete_files_in_dir(path.dirname(path.realpath(__file__)),
